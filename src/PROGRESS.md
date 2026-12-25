@@ -56,3 +56,11 @@ fix them with attention to detail, and give EVERY mechanism a 3D-printable model
 - 441–475: 2D in sims_df.js: 445/446 cone-valve water lifter (own drawing, close-up), 455/456 vanes (vaneL, heart cam with abutment), 460 scoop crank-rocker, 463 weir leaf on a third-height axle, 467 jack lever-link, 470 steam hammer rigid piston/head; sims_c4 airHammer rod rigid and pump rod fixed length.
   Models: cad_models_441.js (sections for pumps/rams), rotary loop in 401 extended to 455/456.
 - 476–507: models for every mechanism in cad_models_476.js (489 printable eccentric-ring feathering wheel, 502/504/505/507 epicyclic trains with meshing phases); 2D fixes 493 lewis, 507 slow epicyclic (41/40 with 39+40 planet), 486, 489.
+
+## Revision 3 (user, 2026-12-26): redo everything in batches of 10 from Brown's plates; stop after each batch and wait for approval
+- Reference plates: https://507movements.com/ (thumbnails show 9–10 plates per page; view in a browser). Read Brown's text too: 3, 4, 6, 7, 10 had been the wrong mechanism or layout.
+- One source of truth: `src/sims_dzNN.js` → `reg3(n,{G,kin,draw})`. kin(phi,P,S) returns joint angles + belt paths in mm (X right, Y away, Z up). 2D, 3D viewer and CAD all use it. S is per-view state; never compute a driven angle as phi*ratio when the ratio can change, integrate it.
+- CAD: `cad/gen/kit.py` (parts), `cad/gen/models_001.py`, `python3 cad/gen/build.py 1-10` (build123d/OpenCASCADE + manifold3d). Writes cad/NNN.zip and js/cad3/NNN.js and fails loudly on: invalid solids, leaks, part not on bed, any part or belt collision through the motion. Must say OK.
+- Viewer: src/viewer3.js (three.js) → `dev/build-viewer.sh <dir with node_modules>`. Then `python3 src/build.py`.
+- Checks: `node dev/dyn.js` (belt length, slip, jumps), `dev/qa.js`, `dev/shot3.js`.
+- Batch 1 (1–10): done, awaiting approval on branch rev3-batch01; main not updated.

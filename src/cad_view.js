@@ -131,8 +131,10 @@ function look(e,c,u){let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]];let l=Math.hypot(...z
   return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1];}
 const loading={};
 function chunkOf(n){const I=window.CAD.INDEX||{};for(const k in I)if(I[k].indexOf(n)>=0)return k;return null;}
-function has(n){return !!MODELS[n]||!!chunkOf(n);}
-function load(n){if(MODELS[n])return Promise.resolve(true);const c=chunkOf(n);if(!c)return Promise.resolve(false);
+const inV3=n=>(window.CAD.V3||[]).indexOf(n)>=0;/* rebuilt in revision 3: solid CAD parts in js/cad3 */
+function has(n){return inV3(n)||!!MODELS[n]||!!chunkOf(n);}
+const script=src=>loading[src]||(loading[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>{delete loading[src];rej(new Error('Could not load the 3D model'));};document.head.append(s);}));
+function load(n){if(inV3(n))return Promise.all([script('js/viewer3.js'),script('js/cad3/'+String(n).padStart(3,'0')+'.js')]);if(MODELS[n])return Promise.resolve(true);const c=chunkOf(n);if(!c)return Promise.resolve(false);
   return loading[c]||(loading[c]=new Promise((res,rej)=>{const s=document.createElement('script');s.src='js/cad/'+c+'.js';s.onload=()=>res(true);s.onerror=()=>{delete loading[c];rej(new Error('Could not load the 3D model'));};document.head.append(s);}));}
-return{MODELS,mount,K,along,has,load};
+return{MODELS,mount:(h,n,t)=>inV3(n)?window.VIEW3.mount(h,n,t):mount(h,n,t),K,along,has,load};
 })();
