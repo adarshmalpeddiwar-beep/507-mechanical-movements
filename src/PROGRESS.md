@@ -64,3 +64,5 @@ fix them with attention to detail, and give EVERY mechanism a 3D-printable model
 - Viewer: src/viewer3.js (three.js) → `dev/build-viewer.sh <dir with node_modules>`. Then `python3 src/build.py`.
 - Checks: `node dev/dyn.js` (belt length, slip, jumps), `dev/qa.js`, `dev/shot3.js`.
 - Batch 1 (1–10): done, awaiting approval on branch rev3-batch01; main not updated.
+- Batches 2–4 (11–40): done on the same branch, awaiting approval. sims_dz02.js (11–23: KIN.rope, rig3 tackle template), sims_dz03.js (24–40). Non-circular teeth: `python3 cad/gen/shapes.py` → src/sims_dy_shapes.js (run after changing G of 30, 33, 35, 36, 38, then build). CAD in cad/gen/models_011.py (tackle(), twin(), cell()). Instances may have `sl:[joint,x,y,z,…]` to slide as well as turn.
+- Extra checks: `node dev/dyn2.js` (11–40), `cd cad/gen && python3 gearplay.py 24 25 …` (turns the driven gear until it touches: proves engagement and gives the backlash).

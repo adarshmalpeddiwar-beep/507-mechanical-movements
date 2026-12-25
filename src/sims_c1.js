@@ -29,7 +29,7 @@ function cascade(num,n){return reg({num,outLabel:'Load height, mm',
     weight(x0,ys[0]+40,80,50,'LOAD');label(`${n} MOVABLE PULLEYS · force ÷ ${2**n}`,120,500);},
   reads(){const g=this.g;return[['Movable pulleys',`${n}`],['Force needed',`1/${2**n} of the load`],['Load raised',`${(g.s/2**n).toFixed(1)} mm`]];}});}
 cascade(19,3);cascade(20,2);cascade(21,3);cascade(22,4);
-SIMS_NEW[20].concept=true;SIMS_NEW[21].concept=true;SIMS_NEW[22].concept=true;
+
 
 /* ---- belt layouts ---- */
 function idlerBelt(num,mode){return reg({num,outLabel:'Driven pulley, turns',

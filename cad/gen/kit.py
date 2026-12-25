@@ -115,7 +115,7 @@ def base(x0,x1,y0,y1,sockets,label,peds=(),holes=(),hexes=(),T=6):
     for x,y,r,h in peds: p+=cyl(r,h,0,x,y)
     for k,a,b,c,t in sockets:
         g=.15; p-=(box(a-g,b+g,c-g,c+t+g,2,40) if k=='y' else box(c-g,c+t+g,a-g,b+g,2,40))
-    for x,y,d in holes: p-=cyl(d/2,60,-1,x,y)
+    for x,y,d in holes: p-=cyl(d/2,200,-1,x,y)
     for x,y in hexes: p-=Pos(x,y,0)*hexa(13.15,4.3)
     tx=Text(label,8.5,font_style=FontStyle.BOLD,align=(Align.MIN,Align.MIN)); p-=Pos(x0+9,y0+5,T-.8)*extrude(tx,2)
     return p

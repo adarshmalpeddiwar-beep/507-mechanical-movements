@@ -4,16 +4,21 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, trimesh, manifold3d as mf
 from build123d import export_step,Compound,Color,Location,Plane as BP,Vector
 from models_001 import MODELS,kin
+from models_011 import MODELS as M11
+MODELS.update(M11)
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
 slug=lambda s:''.join(c if c.isalnum() else '-' for c in s.lower()).strip('-').replace('---','-').replace('--','-')
-def mesh(solid):
-    v,f=solid.tessellate(.04,.14); m=trimesh.Trimesh(np.array([tuple(p) for p in v]),np.array(f),process=False); m.merge_vertices(digits_vertex=5); m.update_faces(m.nondegenerate_faces()); m.remove_unreferenced_vertices(); return m
+def mesh(solid,tol=(.04,.14)):
+    v,f=solid.tessellate(*tol); m=trimesh.Trimesh(np.array([tuple(p) for p in v]),np.array(f),process=False); m.merge_vertices(digits_vertex=5); m.update_faces(m.nondegenerate_faces()); m.remove_unreferenced_vertices(); return m
 def rz(a): c,s=np.cos(a),np.sin(a); return np.array([[c,-s,0,0],[s,c,0,0],[0,0,1,0],[0,0,0,1.]])
 def world(i,j,named):
     M=i['M']; 
     if i['parent']: M=named[i['parent']]@M
     if i['tx'] is not None: M=M.copy(); M[:3,3]+=np.array(i['tx'])*j[i['j']]
     elif i['j']: M=M@rz(i['sg']*j[i['j']])
+    if i.get('sl'):
+        M=M.copy(); q=i['sl']
+        for a in range(0,len(q),4): M[:3,3]+=np.array(q[a+1:a+4],float)*j[q[a]]
     if i['name']: named[i['name']]=M
     return M@i['P'] if i['P'] is not None else M
 def shown(o,P): return all(P.get(k,None)==v for k,v in (o.get('show') or {}).items())
@@ -21,7 +26,7 @@ def check(m,ms):
     out=[]; man={k:mf.Manifold(mf.Mesh(np.asarray(x.vertices,np.float32),np.asarray(x.faces,np.uint32))) for k,x in ms.items() if m.parts[k]['mat']!='TPU'}
     for k,x in man.items():
         if x.status()!=mf.Error.NoError: out.append(f'{k}: {x.status()}')
-    phis=[0,.35,.9,1.6,2.4,3.3,4.1,5.2] ; seen={}
+    phis=getattr(m,'phis',None) or [0,.35,.9,1.6,2.4,3.3,4.1,5.2] ; seen={}
     for P in (getattr(m,'checkP',None) or [{}]):
         P0={}; 
         if m.variants: P0[m.variants['id']]=m.variants['value']
@@ -36,11 +41,14 @@ def check(m,ms):
                 for b in range(a+1,len(W)):
                     B=W[b][1].bounding_box()
                     if any(A[q]>B[q+3] or B[q]>A[q+3] for q in range(3)): continue
-                    if 'cap' in (W[a][0],W[b][0]) and any(x[:2] in('ax','sa','su','sc','sh') or x in('crank','lev') for x in (W[a][0],W[b][0])): continue # push fit
                     v=(W[a][1]^W[b][1]).volume()
+                    if v<15 and 'cap' in (W[a][0],W[b][0]) and any(x[:2] in('ax','sa','su','sc','sh','ch') or x in('crank','lev') for x in (W[a][0],W[b][0])): continue # push fit
                     if v>.3: k=(W[a][0],W[b][0]); seen[k]=max(seen.get(k,0),v)
             for bt in f['belts']:
-                p=np.array(bt['pts']); s=mf.Manifold.sphere(1.3,10) if not bt['flat'] else mf.Manifold.sphere(.4,8); idx=range(0,len(p),max(1,len(p)//170))
+                p=np.array(bt['pts'])
+                if bt.get('closed') is False: e=np.minimum(np.linalg.norm(p-p[0],axis=1),np.linalg.norm(p-p[-1],axis=1)); p=p[e>9]
+                if not len(p): continue
+                s=mf.Manifold.sphere(1.3,10) if not bt['flat'] else mf.Manifold.sphere(.4,8); idx=range(0,len(p),max(1,len(p)//170))
                 T=mf.Manifold.batch_boolean([s.translate(tuple(p[i])) for i in idx],mf.OpType.Add)
                 for n,w in W:
                     v=(T^w).volume()
@@ -78,7 +86,7 @@ def pack(items,W=214,H=214,g=5):
     return plates
 b64=lambda a:base64.b64encode(a.tobytes()).decode()
 def run(n):
-    m=MODELS[n](); ms={k:mesh(p['solid']) for k,p in m.parts.items()}; rep=[]
+    m=MODELS[n](); ms={k:mesh(p['solid'],p.get('tol',(.04,.14))) for k,p in m.parts.items()}; rep=[]
     for k,x in ms.items():
         if not m.parts[k]['solid'].is_valid: rep.append(k+' invalid solid')
         if not x.is_watertight: rep.append(k+' NOT watertight')
@@ -95,7 +103,7 @@ def run(n):
     plates=pack([(p['name'],ms[k]) for k,p in m.parts.items() if p['mat']!='TPU' for _ in range(p['qty'])])
     title=m.title; L=[f'507 MECHANICAL MOVEMENTS - No. {n} - {title}','3D-printable working model','='*60,'','PRINTED PARTS (every file lies flat on the bed, ready to slice)']
     for k,p in m.parts.items(): e=ms[k].extents; L.append(f"  {p['file']}  x{p['qty']}  {p['mat']}  {e[0]:.0f} x {e[1]:.0f} x {e[2]:.0f} mm"+(f"  - {p['note']}" if p['note'] else ''))
-    L+=['','READY-MADE PLATES',f'  plates/plate-1.3mf ... {len(plates)} plate(s) for a 220 x 220 mm bed hold every PLA part in the right quantity.','  Print the belt separately in TPU (95A).','','SETTINGS','  0.2 mm layers, 4 walls, 25 % infill, no supports.','  Axles and shafts: 100 % infill, or use M8 bolts / 8 mm rod.','  Running holes are 0.6 mm over the axle. If one binds, clear it with an 8.5 mm drill.','','ASSEMBLY']+[f'  {i+1}. {s}' for i,s in enumerate(m.steps)]+['','step/ holds the same parts as editable CAD solids, and assembly.step the finished machine.','After Henry T. Brown, Five Hundred and Seven Mechanical Movements (1868). Model by @underdogbuilder.']
+    L+=['','READY-MADE PLATES',f'  plates/plate-1.3mf ... {len(plates)} plate(s) for a 220 x 220 mm bed hold every PLA part in the right quantity.',*(['  Print the soft parts separately in TPU (95A).'] if any(p['mat']=='TPU' for p in m.parts.values()) else []),'','SETTINGS','  0.2 mm layers, 4 walls, 25 % infill, no supports.','  Axles and shafts: 100 % infill, or use M8 bolts / 8 mm rod.',*(['','YOU WILL ALSO NEED']+['  '+h for h in m.hw]+[''] if getattr(m,'hw',None) else []),'  Running holes are 0.6 mm over the axle. If one binds, clear it with an 8.5 mm drill.','','ASSEMBLY']+[f'  {i+1}. {s}' for i,s in enumerate(m.steps)]+['','step/ holds the same parts as editable CAD solids, and assembly.step the finished machine.','After Henry T. Brown, Five Hundred and Seven Mechanical Movements (1868). Model by @underdogbuilder.']
     with tempfile.TemporaryDirectory() as td, zipfile.ZipFile(f'{ROOT}/cad/{n:03d}.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         z.writestr('README.txt','\r\n'.join(L)); z.writestr('LICENSE.txt','') if False else None
         for k,p in m.parts.items():
@@ -107,12 +115,12 @@ def run(n):
             if not shown(i,P0): continue
             loc=Location(BP(origin=tuple(M[:3,3]),x_dir=tuple(M[:3,0]),z_dir=tuple(M[:3,2]))); q=loc*m.parts[i['part']]['solid']; q.label=m.parts[i['part']]['name']; q.color=Color(*{'driver':(1,.55,.1),'driven':(.1,.45,.95),'steel':(.7,.72,.75)}.get(m.parts[i['part']]['role'],(.85,.85,.87))); ch.append(q)
         export_step(Compound(label=f'No. {n} {title}',children=ch),f'{td}/a.step'); z.write(f'{td}/a.step','assembly.step')
-    out=dict(n=n,title=title,variants=m.variants,steps=m.steps,plates=len(plates),parts=[],inst=[])
+    out=dict(n=n,title=title,variants=m.variants,steps=m.steps,plates=len(plates),hw=getattr(m,'hw',[]),parts=[],inst=[])
     for k,p in m.parts.items():
         x=ms[k]; c=(x.bounds[0]+x.bounds[1])/2; q=np.round((x.vertices-c)*250).astype('<i2'); f=x.faces.astype('<u2' if len(x.vertices)<65536 else '<u4')
         out['parts'].append(dict(id=k,name=p['name'],role=p['role'],mat=p['mat'],note=p['note'],qty=p['qty'],hidden=p.get('hidden',False),show=p.get('show'),dims=[round(float(e),1) for e in x.extents],c=[round(float(v),4) for v in c],v=b64(q),f=b64(f),w=f.dtype.itemsize))
     r=lambda M:None if M is None else [round(float(v),5) for v in np.array(M).T.flatten()]
-    for i in m.inst: out['inst'].append(dict(part=i['part'],M=r(i['M']),j=i['j'],sg=i['sg'],P=r(i['P']),parent=i['parent'],name=i['name'],tx=i['tx'],show=i['show']))
+    for i in m.inst: out['inst'].append(dict(part=i['part'],M=r(i['M']),j=i['j'],sg=i['sg'],P=r(i['P']),parent=i['parent'],name=i['name'],tx=i['tx'],show=i['show'],**({'sl':i['sl']} if i.get('sl') else {})))
     open(f'{ROOT}/js/cad3/{n:03d}.js','w').write(f'(window.CAD3=window.CAD3||{{}})[{n}]='+json.dumps(out,separators=(',',':'))+';')
     print(n,title,'|',len(m.parts),'parts',sum(p['qty'] for p in m.parts.values()),'pieces',len(plates),'plates | zip',os.path.getsize(f'{ROOT}/cad/{n:03d}.zip')//1024,'KB js',os.path.getsize(f'{ROOT}/js/cad3/{n:03d}.js')//1024,'KB |','OK' if not rep else 'PROBLEMS: '+'; '.join(rep),flush=True)
 if __name__=='__main__':

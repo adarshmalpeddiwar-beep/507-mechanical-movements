@@ -1,4 +1,4 @@
-/* ===== printable models 25–50 ===== */
+/* ===== printable models 41–50 and their cousins ===== */
 const U=PK.U,{Sh}=PK;
 const v2=(a)=>[Math.cos(a),Math.sin(a),0];
 /* two bevel gears on level shafts meeting at angle SG in plan; driver along +x toward the apex */
@@ -21,40 +21,10 @@ function bevelPair(n,o){const ZA=o.ZA,ZB=o.ZB,m=o.m||2,SG=o.SG||PI/2,RA=m*ZA/2,R
         col:[U.at(P(eA,LA+37),eA,-a),U.at(P(eB,LB+37),eB,-b)],ind:U.at(P(eB,LB+41),eB,-b,uB)};},
     read(phi){return`driver ${Math.round(phi*180/PI)%360}° · driven ${Math.round(phi*ZA/ZB*180/PI)%360}° (${ZA}:${ZB})`;},
     drive:'Turn the crank: the driven shaft turns at '+(ZA/ZB).toFixed(2)+' × the speed, at '+Math.round(SG*180/PI)+'° to it.'});}
-bevelPair(25,{ZA:20,ZB:28,summary:'Two printed bevel gears on level shafts at right angles. Their pitch cones meet at one point, the apex, so the teeth roll on each other all the way along. Turn the crank and the second shaft turns at 20/28 of the speed.'});
 bevelPair(42,{ZA:18,ZB:27,SG:PI/3,f:8,summary:'Bevel gears for shafts meeting at 60°. The cone angles are worked out so that both pitch cones still share one apex; the gears mesh exactly like the right-angle pair.'});
-/* 26 crown wheel and pinion */
-{const m=2,Zc=40,Rc=40,Zp=12,Rp=12,z0=U.BT+1.5,zP=z0+4+2.5+Rp;
- const crown=()=>{const ms=[K.prism(K.circle(Rc+6,96),[K.circle(U.SHB,32)],0,4)],hw0=PI*m/4+1.25*m*Math.tan(20*PI/180),hw1=PI*m/4-m*Math.tan(20*PI/180);
-   for(let k=0;k<Zc;k++){const t=(k+0.5)*TAU/Zc,c=Math.cos(t),s=Math.sin(t);ms.push(K.xf(K.prism([[-hw0,-0.2],[hw0,-0.2],[hw1,2.25*m],[-hw1,2.25*m]],[],Rc-6,Rc+6),[-s,c,0,0, 0,0,1,0, c,s,0,0, 0,0,4,1]));}return K.merge(...ms);};
- PK.defS(26,{summary:'A crown wheel, its teeth standing up on the face, turns on a pin. A 12-tooth spur pinion on a level shaft meshes with them at the rim. Crown wheels suit light work because the teeth must be thin at the inner end.',cam:{yaw:0.6,pitch:0.5},
-  base:()=>[U.plate(-Rc-14,-Rc-14,Rc+60,Rc+14),U.post(0,0,z0+4+0.5+3,z0-0.5),U.wall(Rc+14,0,'x',[[0,zP]]),U.wall(Rc+40,0,'x',[[0,zP]])],
-  parts:[{id:'c',name:'Crown wheel, 40 teeth',role:'driven',mesh:crown()},{id:'p',name:'Spur pinion, 12 teeth',role:'driver',mesh:U.spur(Rp,Zp,8)},{id:'s',name:'Pinion shaft',mesh:U.shaft(56)},
-    {id:'k',name:'Hand crank',role:'driver',mesh:U.crank()},{id:'col',name:'Collar',role:'small',mesh:U.collar()},{id:'cap',name:'Pin cap',role:'small',mesh:U.capMesh()}],
-  pose(phi){const ac=phi*Zp/Zc;return{c:K.M4.mul(K.M4.T(0,0,z0),K.M4.Rz(ac)),p:U.at([Rc-4,0,zP],[1,0,0],phi,[0,0,-1]),s:U.shaftAt([Rc-4+28,0,zP],[1,0,0],phi),k:U.at([Rc+54,0,zP],[1,0,0],phi,[0,0,-1]),col:U.at([Rc+20,0,zP],[1,0,0],phi),cap:K.M4.T(0,0,z0+4+0.5)};},
-  read:phi=>`pinion ${Math.round(phi*180/PI)%360}° · crown wheel ${(phi*Zp/Zc*180/PI%360).toFixed(0)}° (12:40)`,drive:'Turn the crank: the crown wheel turns 12/40 of a turn for each turn of the pinion.'});}
-/* 28 friction disk: slide the wheel along its shaft to change the speed */
-{const R=60,z0=U.BT+1.5,zt=z0+4,rw=12,zw=zt+rw+0.8;
- const wheel=K.lathe([[U.SH+0.15,0],[rw-0.4,0],[rw-0.4,1.6],[rw-1.4,2.4],[rw-1.4,3.6],[rw-0.4,4.4],[rw-0.4,6],[U.SH+0.15,6]],64);
- PK.defS(28,{summary:'A flat disk turns on a pin; a small rubber-tyred wheel rests on its face, on an octagonal shaft it can slide along. The farther out the wheel sits, the faster it turns: speed = distance from centre ÷ wheel radius.',cam:{yaw:0.5,pitch:0.55},
-  params:[{id:'d',label:'Wheel distance from centre',min:30,max:190,step:5,value:120,fmt:v=>(v*0.3).toFixed(0)+' mm'}],
-  base:()=>[U.plate(-R-12,-R-12,R+50,R+12),U.post(0,0,zt+3.5,z0-0.5),U.wall(R+12,0,'x',[[0,zw]]),U.wall(R+38,0,'x',[[0,zw]])],
-  parts:[{id:'d',name:'Driving disk',role:'driver',mesh:K.merge(K.prism(K.circle(R,96),[K.circle(U.SHB,32)],0,4),K.cyl(3,4,14,20,R-8,0))},{id:'w',name:'Friction wheel (fit an O-ring in the groove)',role:'driven',mesh:wheel},
-    {id:'s',name:'Wheel shaft',mesh:U.shaft(R+46)},{id:'col',name:'Collar',role:'small',mesh:U.collar()},{id:'ind',name:'Pointer disc',role:'driven',mesh:U.collar(9,3)},{id:'cap',name:'Pin cap',role:'small',mesh:U.capMesh()}],
-  pose(phi,g,sim,P){const d=Math.min(R-rw/2,(P.d||120)*0.3),w=phi*(P.d||120)/40;return{d:K.M4.mul(K.M4.T(0,0,z0),K.M4.Rz(phi)),w:U.at([d-3,0,zw],[1,0,0],w,[0,0,-1]),s:U.shaftAt([(R+46)/2+2,0,zw],[1,0,0],w),col:U.at([R+18,0,zw],[1,0,0],w),ind:U.at([R+44,0,zw],[1,0,0],w,[0,0,-1]),cap:K.M4.T(0,0,zt+0.5)};},
-  hardware:['A rubber O-ring about 22 mm across, 2 mm cord, for the wheel’s groove.'],read:(phi)=>`disk ${Math.round(phi*180/PI)%360}°`,drive:'Turn the disk by its knob; slide the wheel in or out along the shaft and feel the speed change.'});}
-/* 29 spiral (scroll) on the disk face drives a spur wheel one tooth per turn */
-{const m=2,p=PI*m,r0=10,turns=5,R=r0+turns*p+6,z0=U.BT+1.5,zt=z0+4,Zw=18,Rw=m*Zw/2,rc=r0+3.5*p,zw=zt+2.5+Rw;
- const rib=()=>{const w=p*0.42,N=turns*90,o=[],i=[];for(let k=0;k<=N;k++){const s=k/N*turns*TAU,r=r0+p*s/TAU;o.push([(r+w/2)*Math.cos(s),(r+w/2)*Math.sin(s)]);i.push([(r-w/2)*Math.cos(s),(r-w/2)*Math.sin(s)]);}return K.prism(o.concat(i.reverse()),[],3.8,4+2.25*m);};
- PK.defS(29,{summary:'A raised spiral (a scroll, like a lathe chuck’s) on the face of the disk meshes with a spur wheel on a level shaft. Each turn of the disk moves the spiral in by one pitch, so the wheel advances exactly one tooth per turn.',cam:{yaw:0.55,pitch:0.6},
-  base:()=>[U.plate(-R-10,-R-10,R+10,R+38),U.post(0,0,zt+3.5,z0-0.5),U.wall(rc,R+4,'y',[[0,zw]]),U.wall(rc,R+28,'y',[[0,zw]])],
-  parts:[{id:'d',name:'Spiral disk',role:'driver',mesh:K.merge(K.prism(K.circle(R,120),[K.circle(U.SHB,32)],0,4),rib(),K.cyl(3,4,16,20,R-3.5,0))},{id:'w',name:'Spur wheel, 18 teeth',role:'driven',mesh:U.spur(Rw,Zw,6)},
-    {id:'s',name:'Wheel shaft',mesh:U.shaft(R+36)},{id:'col',name:'Collar',role:'small',mesh:U.collar()},{id:'ind',name:'Pointer disc',role:'driven',mesh:U.collar(9,3)},{id:'cap',name:'Pin cap',role:'small',mesh:U.capMesh()}],
-  pose(phi){const w=phi/Zw;return{d:K.M4.mul(K.M4.T(0,0,z0),K.M4.Rz(phi)),w:U.at([rc,-3,zw],[0,1,0],w,[0,0,-1]),s:U.shaftAt([rc,(R+36)/2-3,zw],[0,1,0],w),col:U.at([rc,R+10,zw],[0,1,0],w),ind:U.at([rc,R+34,zw],[0,1,0],w,[0,0,-1]),cap:K.M4.T(0,0,zt+0.5)};},
-  read:phi=>`disk ${(phi/TAU).toFixed(2)} turns · wheel ${(phi/TAU/Zw*Zw).toFixed(2)} teeth`,drive:'Turn the disk by its knob: the wheel moves on one tooth per turn.'});}
 /* 31 worm and worm wheel */
 {const m=2,p=PI*m,rp=6,Zw=30,Rw=m*Zw/2,Hw=U.BT+12,Hc=Hw+rp+Rw,lam=Math.atan(p/(TAU*rp)),hw=8;
- for(const n of [31,202])PK.defS(n,{summary:n===202?'Brown’s modified worm and wheel: a single-start worm on a level shaft turns a 30-tooth wheel whose teeth lie along the thread, one tooth per turn of the worm, a steady and powerful 30 : 1 drive that cannot run backwards.':'A single-start worm on a level shaft drives a 30-tooth wheel above it. The wheel’s teeth are set at the worm’s lead angle so they lie along the thread. One turn of the worm moves the wheel one tooth: a 30 : 1 reduction that the wheel cannot drive backwards.',cam:{yaw:0.7,pitch:0.35},
+ for(const n of [202])PK.defS(n,{summary:n===202?'Brown’s modified worm and wheel: a single-start worm on a level shaft turns a 30-tooth wheel whose teeth lie along the thread, one tooth per turn of the worm, a steady and powerful 30 : 1 drive that cannot run backwards.':'A single-start worm on a level shaft drives a 30-tooth wheel above it. The wheel’s teeth are set at the worm’s lead angle so they lie along the thread. One turn of the worm moves the wheel one tooth: a 30 : 1 reduction that the wheel cannot drive backwards.',cam:{yaw:0.7,pitch:0.35},
   base:()=>[U.plate(-38,-20,38,46),U.wall(-2*p-4,0,'x',[[0,Hw]],18,5,Hw+6),U.wall(2*p+4,0,'x',[[0,Hw]],18,5,Hw+6),U.wall(0,14,'y',[[0,Hc]],18),U.wall(0,38,'y',[[0,Hc]],18)],
   parts:[{id:'wm',name:'Worm (single start)',role:'driver',mesh:U.worm(rp,p,4*p)},{id:'wh',name:'Worm wheel, 30 teeth',role:'driven',mesh:U.helical(Rw,Zw,hw,-hw*Math.tan(lam)/Rw,{seg:3})},
     {id:'sw',name:'Worm shaft',mesh:U.shaft(4*p+30)},{id:'sh',name:'Wheel shaft',mesh:U.shaft(50)},{id:'k',name:'Hand crank',role:'driver',mesh:U.crank()},{id:'col',name:'Collar',role:'small',qty:2,mesh:U.collar()}],
@@ -73,17 +43,12 @@ bevelPair(42,{ZA:18,ZB:27,SG:PI/3,f:8,summary:'Bevel gears for shafts meeting at
 PK._S(0.3);
 const pxPoly=(pts,holes=[[0,0]])=>({o:pts,h:holes.map(h=>Sh.hole(h[0],h[1],h[2]))});
 /* 30, 38 non-circular gear pairs straight from the simulation's pitch curves */
-for(const n of [30,38,209,429]){const sim=window.MB.SIMS[n];if(!sim)continue;sim.ensurePC();const d=sim.d,F1=[400-d/2,265],F2=[400+d/2,265];const tc=window.MB.toothedCurve;
+for(const n of [209,429]){const sim=window.MB.SIMS[n];if(!sim)continue;sim.ensurePC();const d=sim.d,F1=[400-d/2,265],F2=[400+d/2,265];const tc=window.MB.toothedCurve;
   PK.def(n,{S:0.3,summary:n===429?'Holly’s rotary engine: two elliptical pistons geared together on their foci turn in a close-fitting case. Steam pressing on the long side of one ellipse turns both; the pair stay in contact all the way round, so the steam is carried round and out. (Printed here as the two geared ellipses.)':n===209?'Two lobed wheels whose pitch curves are exact rolling partners, with teeth cut along them so the motion carries on past the points where plain rolling contact would slip: the driven wheel speeds up and slows down twice a turn.':n===30?'Two rounded-square gears whose pitch curves are exact rolling partners, so the teeth stay in mesh all the way round. The driven gear speeds up and slows down four times a turn.':'A gear that is round for half a turn and bulged for the rest, with its exact rolling partner: the driven gear runs at a steady speed for half the turn and a changing speed for the rest.',
     parts:[{id:'a',name:'Driving gear',role:'driver',layer:0,shape:pxPoly(tc(sim.pcA,0)),bosses:[[sim.pcA.P[0][0]*0.5,0,14,3.5]]},{id:'b',name:'Driven gear',role:'driven',layer:0,shape:pxPoly(tc(sim.pcB,sim.phB))}],
     ground:[[F1[0],F1[1],0,0],[F2[0],F2[1],0,0]],pose:g=>({a:[F1[0],F1[1],g.phi],b:[F2[0],F2[1],PI+g.a2]}),drive:'Turn the knob on the orange gear and watch the blue one speed up and slow down.'});}
-/* 33 elliptical gears on their foci */
-{const sim=window.MB.SIMS[33],e=sim.P.e,a=sim.a,pc=window.MB.pitchCurve(s=>a*(1-e*e)/(1+e*Math.cos(s)),'e33_'+e,31),tc=window.MB.toothedCurve,F1=[310,262],F2=[310+2*a,262];
- PK.def(33,{S:0.3,summary:'Two equal elliptical gears, each turning on a pin through one focus. The pins are one major axis apart, so the two radii at the contact point always add up to the same length and the gears roll on each other. The driven gear runs fast, then slow, once per turn.',
-  parts:[{id:'a',name:'Elliptical gear (driver)',role:'driver',layer:0,shape:pxPoly(tc(pc,0)),bosses:[[-40,0,14,3.5]]},{id:'b',name:'Elliptical gear (driven)',role:'driven',layer:0,shape:pxPoly(tc(pc,window.MB.ncPhase(pc,pc,0,PI)))}],
-  ground:[[F1[0],F1[1],0,0],[F2[0],F2[1],0,0]],pose:g=>({a:[F1[0],F1[1],g.phi],b:[F2[0],F2[1],g.a2]}),drive:'Turn the knob: the blue gear hurries through half its turn and dawdles through the other half.'});}
 /* 35 elliptical gear, pinion on a slide kept in mesh by a rubber band; 221/201/222 swing-arm versions */
-for(const n of [35,221,201,222]){const sim=window.MB.SIMS[n];if(!sim)continue;const pc=sim.pc(),Rp=sim.Rp,F=sim.F,slot=n===35,tc=window.MB.toothedCurve;
+for(const n of [221,201,222]){const sim=window.MB.SIMS[n];if(!sim)continue;const pc=sim.pc(),Rp=sim.Rp,F=sim.F,slot=n===35,tc=window.MB.toothedCurve;
   const R0=PK.runner(n);const g0=R0.at(0);const Q=sim.Q||[F[0]+200,F[1]-215];
   PK.def(n,{S:0.3,summary:slot?'An elliptical gear on a pin drives a 12-tooth pinion whose pin rides in a slide. A rubber band pulls the slide toward the gear, so the pinion follows the changing radius and stays in mesh; its speed rises and falls twice a turn.':'An irregular gear drives a pinion carried on a swinging arm. The arm lets the pinion follow the changing radius, and the pinion speeds up and slows down as it goes.',
     parts:[{id:'a',name:'Driving gear',role:'driver',layer:1,shape:pxPoly(tc(pc,0)),bosses:[[-30,0,14,3.5]]},{id:'p',name:'Pinion, 12 teeth',role:'driven',layer:1,shape:S=>S.gear(Rp,12)},
@@ -92,29 +57,9 @@ for(const n of [35,221,201,222]){const sim=window.MB.SIMS[n];if(!sim)continue;co
     fixed:slot?[{shape:S=>S.rect(330,10,F[0]+225,F[1]-22),l1:0},{shape:S=>S.rect(330,10,F[0]+225,F[1]+22),l1:0},{shape:S=>S.rect(14,54,F[0]+392,F[1]),l1:0}]:[],
     pose(g){const o={a:[F[0],F[1],g.phi],p:[g.P[0],g.P[1],g.pa]};if(slot)o.sl=[g.P[0]+6,g.P[1],0];else o.arm=[Q[0],Q[1],Math.atan2(g.P[1]-Q[1],g.P[0]-Q[0])];return o;},
     hardware:slot?['A small rubber band from the peg on the slide to the peg beside the gear, so it pulls the pinion into mesh.']:[],drive:'Turn the knob on the orange gear.'});}
-/* 32 friction wheels: rubber O-rings on grooved rims */
-{const rim=(R,h=9)=>K.lathe([[PK.BORER,0],[R-0.6,0],[R-0.6,2.2],[R-1.8,3.4],[R-1.8,h-3.4],[R-0.6,h-2.2],[R-0.6,h],[PK.BORER,h]],96);
- PK.def(32,{S:0.3,summary:'Two plain wheels with an O-ring stretched round each rim, pressed lightly together on printed pins. The rubber grips, so the larger wheel drives the smaller one at 90 : 60 without teeth.',
-  parts:[{id:'a',name:'Large wheel (fit an O-ring)',role:'driver',layer:0,t:2,mesh:K.merge(rim(90*0.3),K.cyl(3,9,20,20,18,0))},{id:'b',name:'Small wheel (fit an O-ring)',role:'driven',layer:0,t:2,mesh:K.merge(rim(60*0.3),K.cyl(1.4,9,10,12,10,0))}],
-  ground:[[310,260,0,1],[460,260,0,1]],pose:g=>({a:[310,260,g.phi],b:[460,260,g.a2]}),hardware:['Two O-rings, 2 mm cord: about 52 mm and 34 mm inside diameter.'],drive:'Turn the large wheel by its knob; the rubber rims grip and drive the small one.'});}
-/* 34 internal gear and pinion: the ring is held by three rollers outside it */
-{const O=[400,260],R=120,Z=48,m=5,ro=R+1.25*m+18;
- PK.def(34,{S:0.3,summary:'A 48-tooth ring gear with teeth on the inside, held in place by three rollers round its rim, meshes with a 16-tooth pinion on a pin. Both turn the same way, and more teeth share the load than with two outside gears.',
-  parts:[{id:'r',name:'Ring gear, 48 internal teeth',role:'driven',layer:0,shape:S=>S.ring(R,Z,ro)},{id:'p',name:'Pinion, 16 teeth',role:'driver',layer:0,shape:S=>S.gear(40,16),bosses:[[24,0,14,3.5]]},
-    {id:'i',name:'Guide roller',role:'link',layer:0,qty:3,shape:S=>S.disk(16)}],
-  ground:[[O[0]+80,O[1],0,0],...[0,1,2].map(k=>{const a=-PI/2+k*TAU/3;return[O[0]+(ro+16)*Math.cos(a),O[1]+(ro+16)*Math.sin(a),0,0];})],
-  pose(g){const rr=[0,1,2].map(k=>{const a=-PI/2+k*TAU/3;return[O[0]+(ro+16)*Math.cos(a),O[1]+(ro+16)*Math.sin(a),-g.ar*ro/16];});return{r:[O[0],O[1],g.ar+PI/Z],p:[O[0]+80,O[1],g.phi],i:rr};},drive:'Turn the pinion by its knob: the ring follows in the same direction at a third of the speed.'});}
-/* 27 roller gearing (display model of the simulation's concept) */
-{const O=[400,265],N=9;
- PK.def(27,{S:0.3,summary:'A display model of Brown’s roller gearing: a three-lobed driver turns inside a slotted wheel, and a roller in each radial slot rides on the lobes. Turn the driver and watch the rollers work in and out as the wheel creeps round.',
-  parts:[{id:'w',name:'Slotted wheel',role:'driven',layer:0,shape:S=>({o:S.circle(180,120),h:[S.hole(0,0),...Array.from({length:N},(_,k)=>{const t=k*TAU/N;return S.slotPts(52*Math.cos(t),52*Math.sin(t),168*Math.cos(t),168*Math.sin(t),24);})]})},
-    {id:'c',name:'Three-lobed driver',role:'driver',layer:1,shape:S=>S.polar(s=>70+25*Math.cos(3*s)),bosses:[[60,0,12,3.5]]},
-    {id:'r',name:'Roller',role:'link',layer:0,t:2,qty:N,shape:S=>S.disk(10.5,[])}],
-  ground:[[O[0],O[1],0,1]],
-  pose(g){const rs=[];for(let k=0;k<N;k++){const t=g.w+k*TAU/N,r=70+25*Math.cos(3*(t-g.phi))+12;rs.push([O[0]+r*Math.cos(t),O[1]+r*Math.sin(t),0]);}return{w:[O[0],O[1],g.w],c:[O[0],O[1],g.phi],r:rs};},drive:'Turn the lobed driver by its knob.'});}
 /* 36, 192–194 mangle wheels: pins on a closed track at the pinion's exact pitch; the pinion's axle runs down into a groove that
    follows the track (an outer guide ring and an island, both glued to the wheel), so it keeps in mesh as it passes outside and inside */
-for(const n of [36,192,193,194,371]){const sim=window.MB.SIMS[n];if(!sim||!sim.geo)continue;const G=sim.geo,O=[400,300],S0=0.42;PK._S(S0);
+for(const n of [192,193,194,371]){const sim=window.MB.SIMS[n];if(!sim||!sim.geo)continue;const G=sim.geo,O=[400,300],S0=0.42;PK._S(S0);
  const pins=G.pins.map(p=>[p[0],p[1],PK.TH+PK.GAP-0.3,1.4]),Rw=G.Rw,gw=(PK.PINR*2+0.8)/S0,axR=PK.PINR,Hb=O[1]-G.Rm,win=G.q+(axR+0.6)/S0;
  const pin=K.merge(K.cyl(axR-0.05,0,PK.zl(4)-PK.zl(1)+3,24),K.cyl(5,PK.zl(4)-PK.zl(1)+3,PK.zl(4)-PK.zl(1)+10,32));
  PK.def(n,{S:S0,summary:({36:'A mangle wheel with a single row of pins. The pinion turns steadily one way; it drives the wheel round from outside the row, climbs round the end pin, and drives it back from inside. Its axle runs in a groove that follows the row, so it can never jump out of mesh.',
@@ -131,28 +76,8 @@ for(const n of [36,192,193,194,371]){const sim=window.MB.SIMS[n];if(!sim||!sim.g
   pose(g){const P=[O[0]+g.pc[0],O[1]+g.pc[1]];return{w:[O[0],O[1],g.w],go:[O[0],O[1],g.w],gi:[O[0],O[1],g.w],p:[P[0],P[1],g.a],ax:[P[0],P[1],g.a],br:[0,0,0]};},
   drive:'Turn the pinion by the knob on its axle: the wheel swings one way, pauses while the pinion rounds the end of the track, then swings back.'});}
 PK._S(0.3);
-/* 37 spiral studs and a long-toothed pinion */
-{const R=57,z0=U.BT+1.5,zt=z0+4,Zp=10,m=1.6,Rp=Zp*m/2,zp=zt+3+Rp,rr=m0=>(60+110*m0/TAU)*0.3;
- const disk=()=>{const ms=[K.prism(K.circle(R,120),[K.circle(U.SHB,32)],0,4)];let L=0,last=null;const studs=[];for(let i=0;i<=2000;i++){const t=i/2000*TAU,r=rr(t),p=[r*Math.cos(-t),r*Math.sin(-t)];if(last)L+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;if(L>=PI*m||i===0){studs.push(p);L=0;}}
-   for(const p of studs)ms.push(K.cyl(1.25,3.6,4+3.2,14,p[0],p[1]));ms.push(K.cyl(3,4,16,20,-R+5,0));return K.merge(...ms);};
- PK.defS(37,{summary:'Studs stand on the face of the wheel along a spiral. A pinion with teeth along its whole length lies over them on a level shaft and does not move: the studs meet it nearer the centre or farther out, so the wheel turns faster or slower through each turn.',cam:{yaw:0.5,pitch:0.6},
-  base:()=>[U.plate(-R-10,-R-10,R+46,R+10),U.post(0,0,zt+3.5,z0-0.5),U.wall(R+8,0,'x',[[0,zp]]),U.wall(R+34,0,'x',[[0,zp]])],
-  parts:[{id:'d',name:'Stud wheel',role:'driven',mesh:disk()},{id:'p',name:'Long-toothed pinion',role:'driver',mesh:U.spur(Rp,Zp,40)},{id:'s',name:'Pinion shaft',mesh:U.shaft(60)},
-    {id:'k',name:'Hand crank',role:'driver',mesh:U.crank()},{id:'col',name:'Collar',role:'small',mesh:U.collar()},{id:'cap',name:'Pin cap',role:'small',mesh:U.capMesh()}],
-  pose(phi,g,sim){const w=sim?sim.w:0;return{d:K.M4.mul(K.M4.T(0,0,z0),K.M4.Rz(-w)),p:U.at([16,0,zp],[1,0,0],-phi,[0,0,-1]),s:U.shaftAt([16+30,0,zp],[1,0,0],-phi),k:U.at([R+42,0,zp],[1,0,0],-phi),col:U.at([R+14,0,zp],[1,0,0],-phi),cap:K.M4.T(0,0,zt+0.5)};},
-  read:(phi,g)=>`contact radius ${(g.r*0.3).toFixed(0)} mm`,drive:'Turn the crank steadily and watch the wheel speed change through each turn.'});}
-/* 39 sun and planet */
-{const sim=window.MB.SIMS[39],Sx=sim.S,Bp=sim.Bp,Lb=sim.Lb,Lr=sim.Lr,tau=TAU/20,S0=0.3;const r=PK.runner(39);r.at(0);const rho0=r.sim.rho0;const L=PK.TH+PK.GAP;
- const fly=K.merge(PK.ext(Sh.disk(170,[[0,0],...[0,1,2,3,4,5].map(k=>[105*Math.cos(k*PI/3+PI/6),105*Math.sin(k*PI/3+PI/6),40])]),0,PK.TH),PK.ext(Sh.gear(50,20),L,L+PK.TH));
- const planet=(()=>{const off=PI+tau/2-rho0,c=Math.cos(off),s=Math.sin(off),gsh=Sh.gear(50,20);return K.merge(PK.ext({o:gsh.o.map(([x,y])=>[x*c-y*s,x*s+y*c]),h:gsh.h},0,PK.TH),PK.ext(Sh.bar(Lr,14,[0,Lr]),L,L+PK.TH));})();
- PK.def(39,{S:S0,summary:'Watt’s sun-and-planet gear. The beam rocks; its connecting rod carries the planet gear, fixed to the rod so it cannot turn on its own. A link keeps the planet in mesh with the sun gear on the flywheel, and every trip of the planet round the sun turns the flywheel twice.',
-  parts:[{id:'f',name:'Flywheel with sun gear',role:'driven',layer:0,t:2,mesh:fly},{id:'r',name:'Connecting rod with planet gear',role:'link',layer:1,t:2,mesh:planet,pins:[[0,0,3],[Lr,0,4]]},
-    {id:'a',name:'Link (keeps the gears in mesh)',role:'link',layer:3,shape:S=>S.bar(100,14)},{id:'b',name:'Beam',role:'driver',layer:4,shape:S=>S.bar(Lb+60,16,[0,Lb]),bosses:[[Lb+50,0,10,3.5]]}],
-  ground:[[Sx[0],Sx[1],0,3],[Bp[0],Bp[1],4,4]],
-  pose(g){return{f:[Sx[0],Sx[1],g.sig+tau/2],r:[g.P[0],g.P[1],g.rho+PI],a:[Sx[0],Sx[1],Math.atan2(g.P[1]-Sx[1],g.P[0]-Sx[0])],b:[Bp[0],Bp[1],Math.atan2(g.E[1]-Bp[1],g.E[0]-Bp[0])]};},
-  drive:'Rock the beam by its knob (or turn the flywheel): the flywheel makes two turns for each round trip of the planet.'});}
 /* 40, 41 oblique and V-shaped teeth on parallel pins */
-for(const [n,her] of [[40,false],[41,true]]){const R1=56*0.3,R2=84*0.3,w=13,b=0.45,A=[300,265],B=[440,265];
+for(const [n,her] of [[41,true]]){const R1=56*0.3,R2=84*0.3,w=13,b=0.45,A=[300,265],B=[440,265];
  PK.def(n,{S:0.3,summary:her?'Two gears with V-shaped (herringbone) teeth on printed pins. Like oblique teeth they come into mesh gradually, but the two halves push sideways in opposite directions, so the gears do not try to slide along their pins.':'Two gears with teeth set at a slant (helical) on printed pins. Each tooth comes into contact gradually across the face, so more than one tooth always shares the load and the drive runs smoothly.',
   parts:[{id:'a',name:`Driving gear, 16 ${her?'V-':'oblique '}teeth`,role:'driver',layer:0,t:3,mesh:K.merge(U.helical(R1,16,w,w*Math.tan(b)/R1*(her?1:1),{bore:'round',herring:her,seg:her?8:6}),K.cyl(3.5,w,w+12,20,9,0))},
     {id:'b',name:`Driven gear, 24 ${her?'V-':'oblique '}teeth`,role:'driven',layer:0,t:3,mesh:U.helical(R2,24,w,-w*Math.tan(b)/R2,{bore:'round',herring:her,seg:her?8:6})}],
