@@ -56,7 +56,7 @@ def flatmodel(n,extra=None,make={},post=None,xs=()):
         for c in q.get('cut2',[]): a,b=c['z']; s-=Pos(0,0,a)*extrude(outl(c),b-a)
         for a in q.get('holes',[]): s-=cyl(a[2],90,-1,a[0],a[1])
         m.part(f'front{i}' if i else 'front',q.get('name','Front plate'),s,note='print on its back'); m.put(f'front{i}' if i else 'front',Fq(0,Y0-q['d'],0))
-    x0,x1=F['base']; yb=F.get('yb',[-40,40]); m.part('base','Base',base(x0,x1,yb[0],yb[1],socks+list(xs),f'507 · No. {n}'),note='the frame presses into the slot'); m.put('base',I)
+    x0,x1=F['base']; yb=F.get('yb',[-40,40]); m.part('base','Base',base(x0,x1,yb[0],yb[1],socks+list(xs),f'507 · No. {n}',peds=F.get('peds',[]),holes=[tuple(q) for q in F.get('bholes',[])],hexes=[tuple(q) for q in F.get('bhex',[])]),note='the frame presses into the slot'); m.put('base',I)
     for i,g in enumerate(F.get('guides',[])): # keeper bridges the rails, two or four pegs hold it
         w=g['w']/2+5; L=g['L']; kp=box(-w,w,-L/2,L/2,0,3) if g.get('v') else box(-L/2,L/2,-w,w,0,3); kp=soft(kp,.5); 
         for x,z in pegs(dict(g,x=0,z=0)): kp+=cham(cyl(2,3+min(6.4,g['t']+2.6),0,x,z),[],.1)
@@ -72,6 +72,7 @@ def flatmodel(n,extra=None,make={},post=None,xs=()):
         for c in q.get('chamf',[]): pass
         M=Fq(q['at'][0],Y0-q['d'],q['at'][1]) if q.get('at') else Fq(0,Y0-q['d'],0); P=None
         if q.get('flip'): s=flip(s,h); P=np.array([[1,0,0,0],[0,-1,0,0],[0,0,-1,h],[0,0,0,1.]])
+        if q.get('dbo'): s-=dbore(99,-1)
         if extra: s=extra(q['id'],s) or s
         id=q.get('same') or q['id']
         if not q.get('same'): m.part(q['id'],q['name'],s,q['role'],note=q.get('note',''),**({'tol':tuple(q['tol'])} if q.get('tol') else {}))

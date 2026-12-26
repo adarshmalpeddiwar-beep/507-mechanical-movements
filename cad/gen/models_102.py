@@ -3,11 +3,11 @@ from flat import outl
 import json,subprocess
 from models_001 import HERE
 BOLTN='or an M8 bolt'; ROD='or 8 mm rod with a flat filed on it'
-def tprof(ro,rf,p,c=0): dr=ro-rf; cw=max(.4,(p-2*dr)/2-.5); h1=cw+c*(.8 if p>5 else .5); h0=min(h1+dr+.4,p/2-.07); return [(ro+c-(h0-h1),h0),(ro+c,h1)]
+def tprof(ro,rf,p,c=0): dr=ro-rf; cw=max(.4,(p-2*dr)/2-.5); h1=cw+c*(.8 if p>5 else .5); h0=min(h1+dr+.4,p/2-.07); return [(rf+c-.3,h0),(min(ro+c-(h0-h1),rf+c-.29) if False else max(rf+c-.29,ro+c-(h0-h1)),h0),(ro+c,h1)]
 def threadsolid(ro,rf,p,L,hand=1,c=0,z0=0):
     """thread and core from z0 to z0+L; the crest passes angle 0 at z=0"""
-    (r0,h0),(r1,h1)=tprof(ro,rf,p,c); a=floor((z0-p)/p)*p; H=ceil((L+3*p)/p)*p
-    hel=Helix(pitch=p,height=H,radius=(ro+rf)/2,center=(0,0,a),lefthand=hand<0); sec=Plane(origin=(0,0,a),x_dir=(1,0,0),z_dir=(0,1,0))*Polygon((r0,h0),(r1,h1),(r1,-h1),(r0,-h0),align=None)
+    pf=tprof(ro,rf,p,c); a=floor((z0-p)/p)*p; H=ceil((L+3*p)/p)*p
+    hel=Helix(pitch=p,height=H,radius=(ro+rf)/2,center=(0,0,a),lefthand=hand<0); sec=Plane(origin=(0,0,a),x_dir=(1,0,0),z_dir=(0,1,0))*Polygon(*pf,*[(r,-h) for r,h in reversed(pf)],align=None)
     t=sweep(sec,path=hel,is_frenet=True); r=((t+cyl(rf+c,H+2*p,a-p))&cyl(ro+c+1,L,z0)); assert r.volume>pi*rf*rf*L*.99,'thread failed'; return r
 def sleeve(ro,rf,p,L,hand=1,turn=0): return Rot(0,0,degrees(turn))*threadsolid(ro,rf,p,L,hand)-bore('d',L+4)
 TOL=(.05,.3)
@@ -32,8 +32,8 @@ def m102():
     m.part('base','Stand',b,note='one piece, printed upright'); m.put('base',I); nut=hexa(35,hn)-threadsolid(ro,rf,p,hn+6,1,.33,-3); nut=soft(nut,.8); 
     ph=(zn-(G['z0']+34))/p*2*pi # crest angle of the bolt at the level of the nut's foot
     m.part('nut','Nut',hexa(35,hn)-Rot(0,0,degrees(ph))*threadsolid(ro,rf,p,hn+6,1,.33,-3),'link',note='drops into the six-sided pocket of the stand',tol=TOL); m.put('nut',UP(0,0,zn))
-    s=threadsolid(ro,rf,p,L,1,0,-L); hd=soft(hexa(36,13),.8)-cyl(4.1,30,-1,13,0); sol=flip(s+hd,13); m.part('bolt','Bolt',sol,'driven',note='print it standing on its head',tol=TOL); m.inst.append(dict(part='bolt',M=np.array(UP(0,0,0),float),j='b',sg=1,P=np.array([[1,0,0,0],[0,-1,0,0],[0,0,-1,13],[0,0,0,1.]]),parent=None,name=None,tx=None,show=None,sl=['z',0,0,1]))
-    m.part('peg','Peg',cham(cyl(4,27),[],.1),'driver',note='press it into the head of the bolt'); m.inst.append(dict(part='peg',M=np.array(UP(0,0,0),float),j='b',sg=1,P=fr(FX,FY,FZ,(13,0,1)),parent=None,name=None,tx=None,show=None,sl=['z',0,0,1])); m.phis=[0,1,2.3,3.7,9,17,26,31]
+    s=threadsolid(ro,rf,p,L,1,0,-L); hd=soft(hexa(36,13),.8)-cyl(4.1,30,2.5,13,0); sol=flip(s+hd,13); m.part('bolt','Bolt',sol,'driven',note='print it standing on its head',tol=TOL); m.inst.append(dict(part='bolt',M=np.array(UP(0,0,0),float),j='b',sg=1,P=np.array([[1,0,0,0],[0,-1,0,0],[0,0,-1,13],[0,0,0,1.]]),parent=None,name=None,tx=None,show=None,sl=['z',0,0,1]))
+    m.part('peg','Peg',cham(cyl(4,27),[],.1),'driver',note='press it into the head of the bolt'); m.inst.append(dict(part='peg',M=np.array(UP(0,0,0),float),j='b',sg=1,P=fr(FX,FY,FZ,(13,0,2.8)),parent=None,name=None,tx=None,show=None,sl=['z',0,0,1])); m.phis=[0,1,2.3,3.7,9,17,26,31]
     m.steps=['Drop the nut into the six-sided pocket at the top of the stand.','Press the peg into the head of the bolt and screw the bolt down into the nut.','Turn the bolt by its peg: each turn moves it 8 mm.']; return m
 def hz(m,G,zs,xL,xR,j,crank=22,ends=True): # level shaft in two side plates, crank on the right
     L=xR+T-xL+9+19; m.part('sa','Shaft',shaft(L),'steel',note=ROD); m.put('sa',RIGHT(xL-9,0,zs),j,P=SHAFT_P); m.part('crank','Crank arm',crank_d(crank),'driver'); m.part('grip','Crank grip',grip(),'small'); std_small(m); crank_dd2(m,lambda q:RIGHT(xR+T+.4+q,0,zs),j,crank); m.put('cap',LEFT(xL-.4,0,zs),j,-1)
@@ -109,9 +109,49 @@ def m110():
     def halfnut(s): # s=1: over the roller, right-hand; s=-1: under it, left-hand
         a=extrude(arm,14)-dbore(40,-1); lz=(x1-tr-7)-(x1-Lh/2) if s>0 else (x2+tr-7)-(x2-Lh/2)
         if s<0: a=(extrude(arm.mirror(Plane.XZ),14))-dbore(40,-1)
-        return a-Pos(c[0],s*c[1],-lz)*Rot(0,0,s*degrees(ti))*threadsolid(ro,rf,p,20,s,.33,lz-3)
+        return a-Pos(c[0],s*c[1],-lz)*Rot(0,0,s*degrees(ti))*threadsolid(ro,rf,p,20,s,.4,lz-3)
     m.part('n1','Half-nut, over',halfnut(1),'driven',note='for the right-hand thread',tol=TOL); m.part('n2','Half-nut, under',halfnut(-1),'driven',note='for the left-hand thread',tol=TOL); S=['x',1,0,0]; A=lambda part,x,P=None,F0=RIGHT,sg=1: m.inst.append(dict(part=part,M=np.array(F0(x,-D,zs),float),j='a',sg=sg,P=P,parent=None,name=None,tx=None,show=None,sl=S)); A('n1',x1-7); A('n2',x2-7)
     m.part('gr','Guide rod',shaft(183),'steel',note=ROD+'; slides and rocks in both plates'); A('gr',-80,SHAFT_P); lv=extrude(hull2([(0,-28,5),(0,28,5)]),7)+cyl(11,7)-dbore(20,-1); m.part('lv','Lever',lv,'driver',note='throw it over at each end'); A('lv',88); A('cap',95.2)
     for x,sg in((x1+7.2,1),(x2+7.2,1)): A('cap',x)
     m.phis=[0,1,4,9,12.5,13,13.4,13.8,14.4,16,20,26,27,28]; m.steps=['Press the two half-nuts on the flat of the guide rod, one with its thread facing down over the roller and one facing up under it, with a collar beside each.','Slide the two threads on their shaft, set both shafts in the end plates and press the plates into the base.','Add the crank, the lever and the collars.','Keep the crank turning one way and throw the lever over at each end: the rod goes one way on one thread and back on the other.']; return m
 MODELS.update({95:m95,102:m102,103:m103,104:m104,105:m105,106:lambda:m106(106),107:lambda:m106(107),108:m108,109:m109,110:m110})
+def m83():
+    G=kin(83)['G']; N,h,zv,Rm,yw,B,df=[G[q] for q in('N','h','zv','Rm','yw','B','df')]
+    def post(m,F):
+        z0=15.4; H=zv-z0; w=cyl(36.5,H); P=lambda r,a,z:(r*cos(a),r*sin(a),z)
+        for k in range(N):
+            a0=2*pi*k/N; a1=a0+2*pi/N-.012; sec=[make_face(Polyline(P(26,a0+(a1-a0)*t,H-1),P(36.5,a0+(a1-a0)*t,H-1),P(36.5,a0+(a1-a0)*t,H+h*(1-t)*.88+.02),P(26,a0+(a1-a0)*t,H+h*(1-t)*.88+.02),close=True)) for t in(0,.5,1)]; w+=loft(sec,ruled=True)
+        for k in range(6): w-=cyl(4.6,30,-1,17*cos(k*pi/3),17*sin(k*pi/3))
+        m.part('wh','Ratchet wheel, 24 teeth',w-bore('round',30),'driven',note='teeth up; a little stiff on its axle is right',tol=(.06,.3)); m.put('wh',UP(0,yw,z0)@rotz(-pi/2),'A'); m.part('axw','Axle, wheel',axle(zv+7.7),'steel',note=BOLTN); m.put('axw',UP(0,yw,0)); m.put('cap',UP(0,yw,zv+.1))
+        L=104.6+8+7.6+8.6; m.part('sh','Rock shaft',shaft(L),'steel',note=ROD); m.put('sh',FRONT(0,18.6,B[1]),'r',P=SHAFT_P); m.put('cap',FRONT(0,10-104.6-8.2,B[1]),'r'); m.put('cap',fr(FX,-FZ,FY,(0,10+8+.2,B[1])),'r',-1) if False else None; m.put('cap',FRONT(0,10-(G['db']+10.7),B[1]),'r'); m.put('cap',fr(FX,-FZ,FY,(0,10-(df-.4),B[1])),'r',-1); m.put('cap',FRONT(0,10-(df+10.7),B[1]),'r')
+    return flatmodel(83,post=post)
+MODELS[83]=m83
+from models_011 import cell
+from models_041 import jaws,slide,tube
+def m87():
+    G=kin(87)['G']; Z,mo,R,Fw,zl,N,half,play,ro,ri,jx,jh,sb,xs=[G[q] for q in('Z','m','Rp','F','zl','N','half','play','ro','ri','jx','jh','sb','xs')]; xl,xr=-xs-4,xs-4; hub=xr-.4-R; zbr=zl+R+hub+.4; m=cell(87,'Self-reversing motion',R,Z,zl,xl,xr,0,zbr,'507 · No. 87',18); q=pi/Z; ex,zp,la,sl,rr,rw,rc,ga,Zq,Ze,rs=[G[k] for k in('ex','zp','la','sl','rr','rw','rc','ga','Zq','Ze','rs')]; yp=-17.6; YE=14
+    m.parts['base']['solid']=base(xl-22,136,-56,40,[('x',-26,26,xl,T),('x',-26,26,xr,T),('y',-12,12,yp,T),('y',ex-18,ex+18,YE,T)],'507 · No. 87')
+    m.part('post','Lever post',plate(hull2([(0,zp,10),(-7,8,5),(7,8,5)]),T,[(0,zp,8.3)],[],[],[(0,zp)],(-12,12)),note='print on its back'); m.put('post',FRONT(0,yp+T,0)); m.part('pe','Post for E and G',plate(hull2([(ex,zl,13),(ex-12,8,6),(ex+12,8,6)]),T,[(ex,zl,8.3),(ex,zp,8.3)],[],[],[(ex,zl),(ex,zp)],(ex-18,ex+18)),note='print on its back'); m.put('pe',FRONT(0,YE+T,0))
+    # fork lever: arm with pin up, slotted sector below
+    P=lambda r,a:(r*sin(a),-r*cos(a)); sec=[P(19,-.80+1.6*i/20) for i in range(21)]; lv=soft(extrude(hull2([(0,0,8),(0,la,5)]),6),.6)+extrude(make_face(Polyline((0,7),*sec,close=True)),6)+cyl(8,6)+cyl(3,12.7,0,0,la)-cyl(HOLE/2,20,-1); w=2.85; o=[P(11.5+w,-sl+2*sl*i/16) for i in range(17)]+[P(11.5-w,sl-2*sl*i/16) for i in range(17)]; lv-=Pos(0,0,-1)*extrude(make_face(Polyline(*o,close=True)),9); 
+    for s in(-1,1): lv-=cyl(w,9,-1,*P(11.5,s*sl))
+    m.part('lev','Fork lever',lv,'link',note='its pin rides in the groove of the clutch; the curved slot gives the weight a free swing'); m.put('lev',fr(-FX,FZ,FY,(0,yp-6.4,zp)),'l',-1)
+    yF=-48.2; hl=(yp-6.8)-yF; wt=extrude(hull2([(0,0,8),(0,rw,5)]),6)+cyl(rc,9,0,0,rw)+extrude(hull2([(0,0,8),(0,-rr,6)]),6)+cyl(7.4,hl)+cyl(2.45,yp-.6-yF,0,0,-11.5)+cyl(3.95,6+.6+5+.4+7.4,0,0,-rr); wt=wt-cyl(HOLE/2,60,-1); m.part('wt','Weighted lever F',wt,'driver',note='printed on its face; glue coins on the round end'); fF=lambda y:fr(-FX,FZ,FY,(0,y,zp)); m.put('wt',fF(yF),'f',-1); m.put('cap',fF(yF+12.1),'f',-1,P=fr(FX,FY,FZ,(0,-rr,0)))
+    La=(yp+T)-(yF-.3)+7.6; m.part('axl','Lever axle',axle(La),'steel',note=BOLTN); m.put('axl',FRONT(0,yp+T,zp)); m.put('cap',FRONT(0,yF-.2,zp))
+    # reversing clutch
+    g=bevel(R,Z,mo,Fw,hub,'round',hr=11); top=hub+R-jx; gs=g+(cyl(ro,top-jh-hub-2,hub+2)+jaws(ro,ri,N,half,top-jh-.05,jh-.2))-bore('round',90); m.part('gs','Loose bevel wheel with claws, 36 teeth',gs,'driven',note='B and C, two alike; claws up'); m.part('gc','Driving bevel wheel, 36 teeth',bevel(R,Z,mo,Fw,hub,'d',hr=11),'driver'); K=rotz(q); m.put('gs',RIGHT(-R-hub,0,zl),'a'); m.put('gs',LEFT(R+hub,0,zl),'b',-1); m.put('gc',DOWN(0,0,zl+R+hub)@K,'gc')
+    lb=sb-3.6; off=play+2*half; m.part('jw','Clutch D, claw end',cyl(ro,lb)+Rot(0,0,degrees(-off))*jaws(ro,ri,N,half,lb-.05,jh-.2)-bore('d',60),'link',note='two alike'); m.part('mid','Clutch D, middle',cyl(10.5,7.1)-bore('d',30),'link',note='glue it between the two claw ends; the lever pin runs round it')
+    for s in(-1,1): slide(m,'jw',(LEFT if s<0 else RIGHT)(s*3.6,0,zl),sg=s)
+    slide(m,'mid',RIGHT(-3.55,0,zl)); x0=xl-15; hq=ex-Ze-(xr+T+.4); m.part('pq','Bevel pinion, 12 teeth',bevelg(Zq*mo/2,Zq,mo,8,hq,'d',atan(Zq/Ze),hr=7),'driven'); m.put('pq',RIGHT(xr+T+.4,0,zl),'o'); L=xr+T+.4+hq+7-x0; m.part('so','Level shaft',shaft(L),'steel',note=ROD); m.put('so',RIGHT(x0,0,zl),'o',P=SHAFT_P); m.put('cap',LEFT(xl-.4,0,zl),'o',-1); m.put('ptr',LEFT(xl-7.6,0,zl),'o',-1) if False else None
+    del m.parts['ptr']
+    z0=zl+R-6; zc=zbr+18.4; m.part('sc','Upright shaft',shaft(zc+8.3+7.6-z0),'steel',note=ROD); Kc=fr((-cos(q),sin(q),0),(-sin(q),-cos(q),0),FZ,(0,0,0)); m.put('sc',UP(0,0,z0)@Kc,'c',P=SHAFT_P)
+    for p_,P_ in(('crank',None),('grip',fr(FX,FY,FZ,(34,0,8.4))),('cap',fr(FX,FY,FZ,(34,0,23.3)))): m.put(p_,UP(0,0,zc)@Kc,'c',P=P_)
+    m.put('cap',UP(0,0,zc+8.3),'c')
+    # wheel E, stud, bell-crank G, rod
+    he=5; yb=-Zq*mo/2-he; e=bevelg(Ze*mo/2,Ze,mo,8,he,'round',atan(Ze/Zq),hr=10)+(cyl(Ze*mo/2-2.6,he-1.2)-cyl(HOLE/2,20,-1)); e-=cyl(2.6,30,-1,rs,0); m.part('we','Wheel E, 30 teeth',e,'driven',note='bevel teeth up'); EF=fr(FX,FZ@np.diag([1,1,1]) if False else (0,0,-1),FY,(ex,yb,zl)); m.put('we',EF,'e',-1); m.part('st','Stud',cyl(2.5,15.6),'driver',note='press it into wheel E'); m.put('st',EF,'e',-1,P=fr(FX,FY,FZ,(rs,0,-10.4)))
+    m.part('se','Spacer, wheel E',tube(YE-(yb+he+7.6),6.5),'small'); m.put('se',FRONT(ex,YE-.1,zl)); m.part('ae','Axle, wheel E',axle(YE+T-yb+.3+7.4),'steel',note=BOLTN); m.put('ae',FRONT(ex,YE+T,zl)); m.put('cap',FRONT(ex,yb-.3,zl)); yG=-20.2; gk=cyl(8,6)+extrude(hull2([(0,0,4),(0,ga,4)]),6)+extrude(hull2([(0,0,8),(0,-rr,6)]),6)
+    yr=yF+6.6; gk=gk+cyl(7,(yG-6)-(yr+5.3)+6,0,0,-rr)+cyl(3.95,(yG)-(yr)+.4+7.4,0,0,-rr)-cyl(HOLE/2,20,-1); m.part('gk','Bell-crank G',gk,'link'); m.put('gk',FRONT(ex,yG,zp),'f'); m.put('cap',FRONT(ex,yr-.3,zp),'f',P=fr(FX,FY,FZ,(0,-rr,0))); m.part('sg','Spacer, bell-crank',tube(YE-yG-.5,6.5),'small'); m.put('sg',FRONT(ex,YE-.2,zp)); m.part('ag','Axle, bell-crank',axle(YE+T-yG+6.3+7.6),'steel',note=BOLTN); m.put('ag',FRONT(ex,YE+T,zp)); m.put('cap',FRONT(ex,yG-6.2,zp))
+    rd=soft(extrude(hull2([(0,0,3.8),(ex,0,3.8)]),5),.3)+cyl(6.5,5)+cyl(6.5,5,0,ex,0)-cyl(HOLE/2,9,-1)-cyl(HOLE/2,9,-1,ex,0); m.part('rd','Connecting rod',rd,'link'); m.inst.append(dict(part='rd',M=np.array(FRONT(0,yr+5,0),float),j=None,sg=1,P=None,parent=None,name=None,tx=None,show=None,sl=['rx',1,0,0,'rz',0,0,1])); m.pins={'wt','gk'}
+    m.phis=[0,1.5,3,4.6,5,5.5,6,6.4,6.7,7,7.3,7.6,8,9,12,16,19,21,22,23,23.6,24,24.4,25,27]
+    m.steps=['Press the lever post, the left plate and the post for E and G into the base.','Glue the middle of clutch D between its claw ends. Slide wheel B, the clutch and wheel C on the level shaft, claws facing inwards, and hang it between the plates; fit the bridge and the right plate together. Press the pinion on the right end.','Push the upright shaft up through the bridge with its bevel wheel below, half a tooth round so that all three mesh, and add the crank.','Fit the fork lever with its pin in the groove of the clutch, and in front of it the weighted lever with its thin pin in the curved slot.','Fit wheel E with its stud and the bell-crank on the right-hand post, and join bell-crank and weighted lever with the rod.','Turn the crank steadily one way: the level shaft goes forward, throws the weight over, and comes back, again and again.']; return m
+MODELS[87]=m87
