@@ -6,7 +6,7 @@ from build123d import export_step,Compound,Color,Location,Plane as BP,Vector
 from models_001 import MODELS,kin
 from models_011 import MODELS as M11
 from models_041 import MODELS as M41
-from models_061 import MODELS as M61
+from models_102 import MODELS as M61
 MODELS.update(M11); MODELS.update(M41); MODELS.update(M61)
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
 slug=lambda s:''.join(c if c.isalnum() else '-' for c in s.lower()).strip('-').replace('---','-').replace('--','-')

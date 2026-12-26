@@ -13,7 +13,7 @@ def wheel64(F,q):
     for p in q['pr'][1:-1]: a+=solid([p])
     return a-bore('round',60)
 def wormparts(m,W,below=True,crank=22,xi=36,dirc=1):
-    mo,rw,Lw,zw=W['m'],W['rw'],W['len'],W['zw']; hel,sec,p,rf_,ro=wormhalves(rw,mo,Lw); th=sweep(sec,path=hel,is_frenet=True); th=Rot(0,0,360*((.75-Lw/2/p)%1))*th; wm=(th+cyl(rf_,Lw+2*p,-p))&cyl(ro+1,Lw); wm=wm-bore('d',60)
+    mo,rw,Lw,zw=W['m'],W['rw'],W['len'],W['zw']; hel,sec,p,rf_,ro=wormhalves(rw,mo,Lw); th=sweep(sec,path=hel,is_frenet=True); th=Rot(0,0,360*((.75-Lw/2/p)%1))*th; wm=(th+cyl(rf_,Lw+2*p,-p))&cyl(ro+1,Lw); wm=wm-bore('d',300)
     m.part('wa','Worm, first half',Rot(90,0,0)*(wm&box(-40,40,0,40,-1,99)),'driver',note='print both halves flat side down and glue them round the shaft'); m.part('wb','Worm, second half',Rot(-90,0,0)*(wm&box(-40,40,-40,0,-1,99)),'driver')
     B=R180 if below else np.eye(4); C=lambda M:UP(0,0,zw)@B@UP(0,0,-zw)@M
     o=hull2([(0,zw,9.3),(-4.3,8,5),(4.3,8,5)]); m.part('sr','Worm bearing',plate(o,T,[(0,zw,HOLE)],tongue=(-9.3,9.3)),note='two alike'); m.put('sr',RIGHT(xi,0,0)); m.put('sr',LEFT(-xi,0,0))
