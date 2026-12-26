@@ -39,7 +39,7 @@ def m132():
     G=kin(132)['G']; Lb,r,zt,za,R,Y,tp=[G[q] for q in('Lb','r','zt','za','R','Y','tp')]; m=Model(132,'Press with slanted bars'); zmin=zt-Lb+2-tp # foot of the platen at its lowest
     m.part('base','Base with bed',base(-54,54,-40,54,[('y',-46,46,Y,T)],'507 · No. 132')+soft(cyl(24,zmin-1.5-5,5),.6)); m.put('base',I); wall(m,hull2([(-38,za+12,8),(38,za+12,8),(-40,8,6),(40,8,6)]),Y,[(-30,za,8,8),(30,za,8,8)],(-46,46),[Pos(0,(zmin+zt+4)/2-6)*RectangleRounded(12.6,zt-zmin+4,2)])
     ta=box(-46,46,-14,Y,0,8)+box(-38,-22,Y-.5,Y+T,0,8)+box(22,38,Y-.5,Y+T,0,8)-cyl(HOLE/2,20,-1)
-    for s in(-1,1): ta-=box(s*37-2,s*37+2,-5.2,5.2,-1,20); ta+=Pos(s*37,0,5.5)*(Rot(90,0,0)*Cylinder(1.6,11))
+    for s in(-1,1): ta-=box(s*37-2,s*37+2,-5.2,5.2,-1,20); ta+=Pos(s*37,0,5.5)*(Rot(90,0,0)*Cylinder(1.3,11))
     m.part('ta','Top arm',ta,note='its tabs fit the back plate; the springs hook on the two small bars'); m.put('ta',UP(0,0,za)); so=lambda z,s=1:[Pos(t*r,0,z)*Sphere(4.75)+cyl(5.9,5,z+.8,t*r,0) for t in(1,-1)]
     hd=za-.4-(zt-2); td=soft(cyl(R,hd),.6)-hexa(12.3,hd-3,3); td=flip(td,hd); 
     for q in so(hd-2): td-=q
