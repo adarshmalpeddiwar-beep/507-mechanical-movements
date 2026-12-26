@@ -40,7 +40,7 @@ for(const n of [479,480]){const tele=n===480,X=400;
 
 /* 482 · gas regulator */
 {const X=400;
- PK.def(482,{S:0.3,up:true,summary:'A gas pressure regulator: a light bell floats on the gas in a water-sealed tank and carries a cone valve on its rod. If the supply pressure rises the bell lifts and draws the cone into its seat, throttling the flow; if it falls the bell sinks and opens it, so the outlet pressure stays steady.',params:window.MB.SIMS[482].params,
+ PK.def(482,{S:0.3,up:true,summary:'A gas pressure regulator: a light bell floats on the gas in a water-sealed tank and carries a cone valve on its rod. If the supply pressure rises the bell lifts and draws the cone into its seat, throttling the flow; if it falls the bell sinks and opens it, so the outlet pressure stays steady.',params:window.MB.OLD[482].params,
   parts:[{id:'b',name:'Bell with rod and cone valve',role:'driver',layer:0,mesh:K.merge(PK.ext({o:[[-120,0],[120,0],[120,160],[112,160],[112,8],[-112,8],[-112,160],[-120,160]],h:[]},0,PK.TH),PK.ext({o:rc(-4,160,4,180),h:[]},0,PK.TH),PK.ext({o:[[-30,180],[30,180],[0,220]],h:[]},0,PK.TH))}],
   fixed:[R_(X-160,240,X-150,440),R_(X+150,240,X+160,440),R_(X-160,430,X+160,440),R_(X-40,420,X-12,428),R_(X+12,420,X+40,428),R_(100,463,X-40,477),R_(X+40,463,700,477)],plate:{x0:90,y0:150,x1:710,y1:490},
   pose(g){return{b:[X,200-g.lift*60,0]};},drive:'Lift the bell: the cone closes the gas way.'});}
@@ -66,7 +66,7 @@ PK.def(483,{S:0.3,summary:'A dry gas meter: two leather bellows fill and empty i
   pose(g){return{s:[H[0],H[1],g.phi]};},drive:'Blow on the sails: they turn on the hub.'});}
 
 /* 486 · vertical-axis windmill with feathering sails (plan view) */
-{const sim=window.MB.SIMS[486];
+{const sim=window.MB.OLD[486];
  PK.def(486,{S:0.3,summary:'A horizontal windmill with feathering sails, seen from above: the arms turn on an upright shaft, and each sail is pivoted on its arm and turned by a cam (or vane) so that it faces the wind square on the side moving downwind and edge-on as it comes back against it.',
   parts:[{id:'a',name:'Four arms on the upright shaft',role:'driver',layer:0,mesh:K.merge(PK.ext({o:K.circle(16,24),h:[Sh.hole(0,0)]},0,PK.TH),...[0,1,2,3].map(k=>PK.ext({o:rotP(armPts([10,0],[170,0],8),k*PI/2),h:[]},0,PK.TH))),pins:[[170,0,1],[0,170,1],[-170,0,1],[0,-170,1]]},{id:'s',name:'Feathering sail',role:'link',qty:4,layer:1,shape:S=>({o:rc(-40,-12,40,12),h:[S.hole(0,0)]})}],
   ground:[[420,260,0,0]],plate:{x0:200,y0:50,x1:640,y1:470},
@@ -104,7 +104,7 @@ for(const n of [487,489]){const feather=n===489,Cc=[450,250],R=150,e=40,rho=24,R
   hardware:['A cord from the tiller end round the four sheaves, with a few turns round the barrel.'],drive:'Turn the wheel: the tiller swings over.'});}
 
 /* 491 · capstan with pawls and a ratchet ring */
-{const sim=window.MB.SIMS[491],O=[400,270],N=sim.N,sawR=window.MB.sawR;
+{const sim=window.MB.OLD[491],O=[400,270],N=sim.N,sawR=window.MB.sawR;
  PK.def(491,{S:0.25,summary:'A capstan with a pawl and ratchet: a ring of ratchet teeth is fixed round the capstan’s foot and pawls hinged on the drum drop into them, so the capstan can be heaved round one way only and cannot run back under the load if the men let go.',
   parts:[{id:'c',name:'Capstan drum with bars',role:'driver',layer:1,mesh:K.merge(PK.ext({o:K.circle(70,64),h:[Sh.hole(0,0)]},0,PK.TH),...Array.from({length:6},(_,k)=>PK.ext({o:rotP(armPts([60,0],[230,0],8),k*PI/3),h:[]},0,PK.TH))),pins:[PI*0.75,PI*0.25].map(pa=>[190*Math.cos(pa),190*Math.sin(pa),2])},{id:'p',name:'Pawl',role:'link',qty:2,layer:2,shape:S=>({o:armPts([0,0],[44,0],13),h:[S.hole(0,0)]})},{id:'r',name:'Ratchet ring (fixed)',role:'frame',layer:0,shape:S=>S.ratchet(168,N,18,-1,{bore:140})}],
   ground:[[O[0],O[1],0,1]],
@@ -162,7 +162,7 @@ for(const n of [487,489]){const feather=n===489,Cc=[450,250],R=150,e=40,rho=24,R
 
 /* 499, 500 · dial gauges: Bourdon tube and diaphragm */
 for(const n of [499,500]){const bour=n===499,D=bour?[400,250]:[400,230],R=bour?210:150;
- PK.def(n,{S:0.3,summary:bour?'The Bourdon gauge: a flattened tube bent into a curve, closed at its free end, straightens a little as the pressure inside rises; the movement of its end is magnified by a toothed sector and pinion that turn the needle round the dial.':'A diaphragm pressure gauge: the pressure bows a thin corrugated diaphragm, and its small movement is magnified by a rack and pinion (or a lever) to turn the needle round the dial.',params:window.MB.SIMS[n].params,
+ PK.def(n,{S:0.3,summary:bour?'The Bourdon gauge: a flattened tube bent into a curve, closed at its free end, straightens a little as the pressure inside rises; the movement of its end is magnified by a toothed sector and pinion that turn the needle round the dial.':'A diaphragm pressure gauge: the pressure bows a thin corrugated diaphragm, and its small movement is magnified by a rack and pinion (or a lever) to turn the needle round the dial.',params:window.MB.OLD[n].params,
   parts:[{id:'n',name:'Needle with pinion',role:'driven',layer:1,mesh:K.merge(PK.ext({o:K.hull([...K.circle(8,20),...K.circle(3,12,R*0.82,0),...K.circle(5,12,-24,0)]),h:[Sh.hole(0,0)]},0,PK.TH),PK.ext({o:Sh.gearOutline(16,10),h:[Sh.hole(0,0)]},-PK.TH-PK.GAP,-PK.GAP))}],
   ground:[[D[0],D[1],1,1]],
   fixed:[{shape:S=>({o:K.circle(R,96,D[0],D[1]),h:[K.circle(R-10,96,D[0],D[1])]}),l1:0},...Array.from({length:11},(_,k)=>{const a=PI*0.75+k*PI*1.5/10;return{shape:S=>({o:rotP(rc(R-30,-2,R-12,2),a,D),h:[]}),l1:0};}),bour?{shape:S=>({o:(()=>{const o=[],c=[D[0]+20,D[1]+150];for(let i=0;i<=30;i++){const t=PI*0.5+i/30*PI*1.35;o.push([D[0]+120*Math.cos(t)*1,D[1]+120*Math.sin(t)]);}for(let i=30;i>=0;i--){const t=PI*0.5+i/30*PI*1.35;o.push([D[0]+108*Math.cos(t),D[1]+108*Math.sin(t)]);}return o;})(),h:[]}),l1:0}:{shape:S=>S.rect(160,20,D[0],D[1]+170),l1:0}],
@@ -196,14 +196,14 @@ for(const n of [499,500]){const bour=n===499,D=bour?[400,250]:[400,230],R=bour?2
 
 /* 505 · planetary gear with annular wheel: sun 24, planets 12, ring 48 */
 {const O=[400,265];
- PK.def(505,{S:0.3,summary:'A planetary gear: a sun wheel, three planets on a carrier, and an annular (internal) ring round them all. Hold any one member and drive another, and the third turns at a fixed ratio: ring held, the carrier turns at a third of the sun’s speed; sun held, at two-thirds of the ring’s; carrier held, the ring turns backwards at half the sun’s speed.',params:window.MB.SIMS[505].params,
+ PK.def(505,{S:0.3,summary:'A planetary gear: a sun wheel, three planets on a carrier, and an annular (internal) ring round them all. Hold any one member and drive another, and the third turns at a fixed ratio: ring held, the carrier turns at a third of the sun’s speed; sun held, at two-thirds of the ring’s; carrier held, the ring turns backwards at half the sun’s speed.',params:window.MB.OLD[505].params,
   parts:[{id:'s',name:'Sun, 24 teeth',role:'driver',layer:0,shape:S=>S.gear(60,24),bosses:[[0,0,0.01,0.01]].slice(0,0)},{id:'p',name:'Planet, 12 teeth, with axle',role:'link',qty:3,layer:0,shape:S=>S.gear(30,12),bosses:[BOSS]},{id:'r',name:'Annular ring, 48 teeth',role:'driven',layer:0,shape:S=>S.ring(120,48,146)},{id:'c',name:'Carrier',role:'driven',layer:1,shape:S=>({o:K.hull([0,1,2].flatMap(k=>K.circle(16,20,90*Math.cos(k*TAU/3),90*Math.sin(k*TAU/3)))),h:[S.hole(0,0),...[0,1,2].map(k=>S.hole(90*Math.cos(k*TAU/3),90*Math.sin(k*TAU/3)))]})}],
   ground:[[O[0],O[1],0,1]],fixed:[{shape:S=>({o:K.circle(160,96,O[0],O[1]),h:[K.circle(147,96,O[0],O[1])]}),l1:0}],
   pose(g){const ts=TAU/24,tp=TAU/12,tr=TAU/48;return{s:[O[0],O[1],g.s],r:[O[0],O[1],g.r+tr/2],c:[O[0],O[1],g.c],p:[0,1,2].map(k=>{const b=g.c+k*TAU/3;return[O[0]+90*Math.cos(b),O[1]+90*Math.sin(b),g.p+tp/2];})};},
   drive:'Hold one member and turn another: the third follows at a fixed ratio.'});}
 
 /* 507 · slow motion: fixed 41, output 40, planet 39 + 40 */
-{const sim=window.MB.SIMS[507],O=[400,265],d=sim.d,ZF=sim.ZF,Za=sim.Za,Zb=sim.Zb,ZW=sim.ZW,m=2*d/(ZF+Za),S0=0.4;
+{const sim=window.MB.OLD[507],O=[400,265],d=sim.d,ZF=sim.ZF,Za=sim.Za,Zb=sim.Zb,ZW=sim.ZW,m=2*d/(ZF+Za),S0=0.4;
  PK.def(507,{S:S0,summary:'An epicyclic train for very slow motion: a fixed wheel of 41 teeth and an output wheel of 40 lie on one axis, and the arm carries a compound planet of 39 and 40 teeth meshing them both. Because the two pairs differ by a single tooth, each turn of the arm moves the output wheel back by only 2/39 of a turn; with larger wheels differing by one tooth the motion can be made as slow as you like.',
   parts:[{id:'w',name:'Output wheel, 40 teeth, with pointer',role:'driven',layer:1,shape:S=>({o:Sh.gearOutline(m*ZW/2,ZW),h:[S.hole(0,0)]}),bosses:[[0,-50,1,3]]},{id:'p',name:'Compound planet, 39 and 40 teeth (one piece)',role:'link',layer:0,t:2,mesh:K.merge(PK.ext({o:Sh.gearOutline(m*Za/2,Za),h:[]},0,PK.TH),PK.ext({o:Sh.gearOutline(m*Zb/2,Zb),h:[]},PK.TH+PK.GAP,2*PK.TH+PK.GAP),PK.ext({o:K.circle(14,24),h:[]},PK.TH,PK.TH+PK.GAP),K.cyl(PK.PINR,2*PK.TH+PK.GAP,3*PK.TH+2*PK.GAP-0.6+PK.GAP,20))},{id:'a',name:'Arm (driver)',role:'driver',layer:2,shape:S=>S.bar(d,16),bosses:[[-30,0,10,3.5]]}],
   ground:[[O[0],O[1],0,2]],fixed:[{shape:S=>({o:Sh.gearOutline(m*ZF/2,ZF).map(([x,y])=>[O[0]+x,O[1]+y]),h:[]}),l1:0}],

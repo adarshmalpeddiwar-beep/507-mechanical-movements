@@ -15,12 +15,12 @@ const v2=(a)=>[Math.cos(a),Math.sin(a),0];
 PK._S(0.3);
 const pxPoly=(pts,holes=[[0,0]])=>({o:pts,h:holes.map(h=>Sh.hole(h[0],h[1],h[2]))});
 /* 30, 38 non-circular gear pairs straight from the simulation's pitch curves */
-for(const n of [209,429]){const sim=window.MB.SIMS[n];if(!sim)continue;sim.ensurePC();const d=sim.d,F1=[400-d/2,265],F2=[400+d/2,265];const tc=window.MB.toothedCurve;
+for(const n of [209,429]){const sim=window.MB.OLD[n];if(!sim)continue;sim.ensurePC();const d=sim.d,F1=[400-d/2,265],F2=[400+d/2,265];const tc=window.MB.toothedCurve;
   PK.def(n,{S:0.3,summary:n===429?'Holly’s rotary engine: two elliptical pistons geared together on their foci turn in a close-fitting case. Steam pressing on the long side of one ellipse turns both; the pair stay in contact all the way round, so the steam is carried round and out. (Printed here as the two geared ellipses.)':n===209?'Two lobed wheels whose pitch curves are exact rolling partners, with teeth cut along them so the motion carries on past the points where plain rolling contact would slip: the driven wheel speeds up and slows down twice a turn.':n===30?'Two rounded-square gears whose pitch curves are exact rolling partners, so the teeth stay in mesh all the way round. The driven gear speeds up and slows down four times a turn.':'A gear that is round for half a turn and bulged for the rest, with its exact rolling partner: the driven gear runs at a steady speed for half the turn and a changing speed for the rest.',
     parts:[{id:'a',name:'Driving gear',role:'driver',layer:0,shape:pxPoly(tc(sim.pcA,0)),bosses:[[sim.pcA.P[0][0]*0.5,0,14,3.5]]},{id:'b',name:'Driven gear',role:'driven',layer:0,shape:pxPoly(tc(sim.pcB,sim.phB))}],
     ground:[[F1[0],F1[1],0,0],[F2[0],F2[1],0,0]],pose:g=>({a:[F1[0],F1[1],g.phi],b:[F2[0],F2[1],PI+g.a2]}),drive:'Turn the knob on the orange gear and watch the blue one speed up and slow down.'});}
 /* 35 elliptical gear, pinion on a slide kept in mesh by a rubber band; 221/201/222 swing-arm versions */
-for(const n of [221,201,222]){const sim=window.MB.SIMS[n];if(!sim)continue;const pc=sim.pc(),Rp=sim.Rp,F=sim.F,slot=n===35,tc=window.MB.toothedCurve;
+for(const n of [221,201,222]){const sim=window.MB.OLD[n];if(!sim)continue;const pc=sim.pc(),Rp=sim.Rp,F=sim.F,slot=n===35,tc=window.MB.toothedCurve;
   const R0=PK.runner(n);const g0=R0.at(0);const Q=sim.Q||[F[0]+200,F[1]-215];
   PK.def(n,{S:0.3,summary:slot?'An elliptical gear on a pin drives a 12-tooth pinion whose pin rides in a slide. A rubber band pulls the slide toward the gear, so the pinion follows the changing radius and stays in mesh; its speed rises and falls twice a turn.':'An irregular gear drives a pinion carried on a swinging arm. The arm lets the pinion follow the changing radius, and the pinion speeds up and slows down as it goes.',
     parts:[{id:'a',name:'Driving gear',role:'driver',layer:1,shape:pxPoly(tc(pc,0)),bosses:[[-30,0,14,3.5]]},{id:'p',name:'Pinion, 12 teeth',role:'driven',layer:1,shape:S=>S.gear(Rp,12)},
@@ -31,7 +31,7 @@ for(const n of [221,201,222]){const sim=window.MB.SIMS[n];if(!sim)continue;const
     hardware:slot?['A small rubber band from the peg on the slide to the peg beside the gear, so it pulls the pinion into mesh.']:[],drive:'Turn the knob on the orange gear.'});}
 /* 36, 192–194 mangle wheels: pins on a closed track at the pinion's exact pitch; the pinion's axle runs down into a groove that
    follows the track (an outer guide ring and an island, both glued to the wheel), so it keeps in mesh as it passes outside and inside */
-for(const n of [192,193,194,371]){const sim=window.MB.SIMS[n];if(!sim||!sim.geo)continue;const G=sim.geo,O=[400,300],S0=0.42;PK._S(S0);
+for(const n of [192,193,194,371]){const sim=window.MB.OLD[n];if(!sim||!sim.geo)continue;const G=sim.geo,O=[400,300],S0=0.42;PK._S(S0);
  const pins=G.pins.map(p=>[p[0],p[1],PK.TH+PK.GAP-0.3,1.4]),Rw=G.Rw,gw=(PK.PINR*2+0.8)/S0,axR=PK.PINR,Hb=O[1]-G.Rm,win=G.q+(axR+0.6)/S0;
  const pin=K.merge(K.cyl(axR-0.05,0,PK.zl(4)-PK.zl(1)+3,24),K.cyl(5,PK.zl(4)-PK.zl(1)+3,PK.zl(4)-PK.zl(1)+10,32));
  PK.def(n,{S:S0,summary:({36:'A mangle wheel with a single row of pins. The pinion turns steadily one way; it drives the wheel round from outside the row, climbs round the end pin, and drives it back from inside. Its axle runs in a groove that follows the row, so it can never jump out of mesh.',

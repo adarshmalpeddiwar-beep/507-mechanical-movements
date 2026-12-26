@@ -25,7 +25,7 @@ const escText={238:'A recoil escapement with pallets spanning three and a half t
  314:'A lever chronometer: lever, fork and roller pin, with dead locking faces on the pallets.'};
 
 /* pallet (nib) escapements: wheel, anchor or gravity arms, pendulum or balance — all from the simulation's own shapes */
-for(const n of [238,288,289,290,292,297,303,304,305,306,307,309,310,311,312,296,302,314]){const sim=window.MB.SIMS[n];if(!sim||!sim.G||!sim.G.sides)continue;
+for(const n of [238,288,289,290,292,297,303,304,305,306,307,309,310,311,312,296,302,314]){const sim=window.MB.OLD[n];if(!sim||!sim.G||!sim.G.sides)continue;
  const G=sim.G,o=G.o,E=G.E,P=G.P,S0=G.N>=24?0.5:0.4,w=o.wheel||'saw',grav=o.layout==='gravity'||o.layout==='gravSide',lever=o.osc==='lever',pinW=w==='pins'||w==='lantern',Lw=pinW?1:0;PK._S(S0);
  const parts=[],T=PK.TH,Gp=PK.GAP;
  if(w==='saw')parts.push({id:'w',name:`Escape wheel, ${G.N} teeth`,role:'driven',layer:0,shape:S=>({o:G.raw[0].pts,h:[S.hole(0,0),...[0,1,2,3].map(k=>S.circle(G.R*0.16,32,G.R*0.45*Math.cos(k*PI/2+PI/4),G.R*0.45*Math.sin(k*PI/2+PI/4)))]})});
@@ -53,7 +53,7 @@ for(const n of [238,288,289,290,292,297,303,304,305,306,307,309,310,311,312,296,
 PK._S(0.3);
 
 /* detent (chronometer) escapements 291, 313, 396 and the detached pendulum 308 */
-for(const n of [291,313,396,308]){const sim=window.MB.SIMS[n];if(!sim||!sim.G||!sim.G.Dp)continue;const G=sim.G,o=G.o,E=G.E,B=G.B,Dp=G.Dp,pend=o.osc==='pend',S0=0.5,T=PK.TH;PK._S(S0);
+for(const n of [291,313,396,308]){const sim=window.MB.OLD[n];if(!sim||!sim.G||!sim.G.Dp)continue;const G=sim.G,o=G.o,E=G.E,B=G.B,Dp=G.Dp,pend=o.osc==='pend',S0=0.5,T=PK.TH;PK._S(S0);
  const hub=r=>exm(K.circle(r,28),0,T,[K.circle(PK.BORER/S0,24)]);
  const det=K.merge(hub(9),exm(armPts([0,0].map((v,i)=>v),rel([G.Ql],Dp)[0],4),0,T),exm(rel(G.stone,Dp),0,T));
  const pal=G.pal;/* roller frame: x radial */const roller=K.merge(hub(G.rr-12),exm(pal,0,T));
@@ -72,7 +72,7 @@ for(const n of [291,313,396,308]){const sim=window.MB.SIMS[n];if(!sim||!sim.G||!
 PK._S(0.3);
 
 /* duplex 300, 301 */
-for(const n of [300,301]){const sim=window.MB.SIMS[n];if(!sim||!sim.G||!sim.G.roller)continue;const G=sim.G,o=G.o,E=G.E,B=G.B,S0=0.7,T=PK.TH;PK._S(S0);
+for(const n of [300,301]){const sim=window.MB.OLD[n];if(!sim||!sim.G||!sim.G.roller)continue;const G=sim.G,o=G.o,E=G.E,B=G.B,S0=0.7,T=PK.TH;PK._S(S0);
  const hub=r=>exm(K.circle(r,28),0,T,[K.circle(PK.BORER/S0,24)]);
  PK.def(n,{S:S0,summary:'The duplex escapement: long teeth rest on a small roller on the balance staff. Once in each double swing a notch in the roller lets one tooth through, and an impulse pin standing on the wheel’s face then drives the pallet arm on the balance. (Drawn '+(n===300?'from the front.':'again from the side in Brown; same parts.')+')',
   parts:[{id:'w',name:`Escape wheel, ${G.N} long teeth`,role:'driven',layer:0,shape:S=>({o:G.teeth.pts,h:[S.hole(0,0)]}),bosses:G.pins.map(q=>{const c=q.pts.reduce((a,p)=>[a[0]+p[0]/q.pts.length,a[1]+p[1]/q.pts.length],[0,0]);return[c[0],c[1],PK.TH+PK.GAP,G.o.rpin?G.o.rpin*S0:3*S0*0.9];})},
@@ -84,7 +84,7 @@ for(const n of [300,301]){const sim=window.MB.SIMS[n];if(!sim||!sim.G||!sim.G.ro
 PK._S(0.3);
 
 /* cylinder 294, 295 */
-for(const n of [294,295,402]){const sim=window.MB.SIMS[n];if(!sim||!sim.G||!sim.G.band)continue;const twin=n===402,rg=40,B2=[0,0];const G=sim.G,o=G.o,E=G.E,Cc=G.Cc,S0=0.6,T=PK.TH;PK._S(S0);
+for(const n of [294,295,402]){const sim=window.MB.OLD[n];if(!sim||!sim.G||!sim.G.band)continue;const twin=n===402,rg=40,B2=[0,0];const G=sim.G,o=G.o,E=G.E,Cc=G.Cc,S0=0.6,T=PK.TH;PK._S(S0);
  const hub=r=>exm(K.circle(r,28),0,T,[K.circle(PK.BORER/S0,24)]);
  const wheel=K.merge(exm(K.circle(G.R-28,64),0,T,[K.circle(PK.BORER/S0,24)]),...G.stalks.map(q=>exm(q.pts,0,T)),...G.heads.map(q=>exm(q.pts,T-0.2,PK.zl(1)-PK.zl(0)+T)));
  const Hb=PK.zl(3)-PK.zl(1)+T+3;
@@ -98,7 +98,7 @@ for(const n of [294,295,402]){const sim=window.MB.SIMS[n];if(!sim||!sim.G||!sim.
 PK._S(0.3);
 
 /* verge escapements 234, 293, 298, 299 (spatial) */
-for(const n of [234,293,298,299]){const sim=window.MB.SIMS[n];if(!sim||!sim.G||!sim.G.tooth)continue;const G=sim.G,o=G.o,s=0.35,Rc=G.Rc*s,h=G.h*s,Pp=G.P*s,xs=G.xs*s,Lf=G.Lf*s,Hc=U.BT+Rc+14,zt=Hc+Rc+2*s,zb=Hc-Rc-2*s;
+for(const n of [234,293,298,299]){const sim=window.MB.OLD[n];if(!sim||!sim.G||!sim.G.tooth)continue;const G=sim.G,o=G.o,s=0.35,Rc=G.Rc*s,h=G.h*s,Pp=G.P*s,xs=G.xs*s,Lf=G.Lf*s,Hc=U.BT+Rc+14,zt=Hc+Rc+2*s,zb=Hc-Rc-2*s;
  const teeth=[];for(let k=0;k<G.N;k++){const t=k*TAU/G.N,c=Math.cos(t),sn=Math.sin(t);const pr=[[-0.62*Pp,0],[0,h],[-0.12*Pp,0]];
    /* extrude the profile radially: build as a prism in the tooth's own frame then place */const m=K.prism(pr.map(([sg,x])=>[sg,x]),[],0,2);teeth.push(K.xf(m,[ -sn,c,0,0, 0,0,1,0, c,sn,0,0, c*(Rc-2),sn*(Rc-2),3,1]));}
  const crown=K.merge(K.prism(K.circle(Rc+1,96),[U.octa(U.SH+0.12)],0,3),...teeth);
@@ -123,7 +123,7 @@ PK.Lib.govModel(274,'A flyball governor whose balls are guided: as the spindle s
 PK.Lib.govModel(287,'A spring governor: springs, not the balls’ weight, resist their flying out, so it works in any position.');
 
 /* 271 rocking lever with two pawls drives a ratchet bar on both strokes */
-{const sim=window.MB.SIMS[271],Pv=sim.Pv,arm=sim.arm,p=sim.p,y=sim.yt+9,Lp=sim.Lp,S0=0.25;PK._S(S0);
+{const sim=window.MB.OLD[271],Pv=sim.Pv,arm=sim.arm,p=sim.p,y=sim.yt+9,Lp=sim.Lp,S0=0.25;PK._S(S0);
  const teeth=[];for(let x=-200;x<=760;x+=p)teeth.push([x,y],[x,y-18],[x+p-2,y-1]);
  PK.def(271,{S:S0,summary:'A rocking lever with two pawls hinged on its cross-arm, both leaning the same way. Whichever hinge is going down pushes its pawl and the bar along; the other pawl slides back over the teeth. So the bar moves on almost continuously, on both strokes of the lever.',
   parts:[{id:'b',name:'Ratchet bar',role:'driven',layer:0,t:2,shape:{o:[[-200,y+30],...teeth,[760,y+30]],h:[]}},{id:'lv',name:'Rocking lever with cross-arm',role:'driver',layer:0,shape:S=>S.lever([[0,0,16],[-arm,0,8],[arm,0,8],[0,-150,9]],[[0,0]]),pins:[[-arm,0,1],[arm,0,1]],bosses:[[0,-140,14,3.5]]},
@@ -141,14 +141,14 @@ PK.Lib.govModel(287,'A spring governor: springs, not the balls’ weight, resist
   read:(phi,g)=>`rack ${((g.x||0)/20).toFixed(2)} teeth`,drive:'Turn the crank one way and the other: the rack runs back and forth.'});}
 
 /* 276 constant-width (Reuleaux) cam in a square yoke */
-{const sim=window.MB.SIMS[276],O=sim.O,D=sim.D,cam=sim.pts(0).map(([x,y])=>[x-O[0],y-O[1]]);
+{const sim=window.MB.OLD[276],O=sim.O,D=sim.D,cam=sim.pts(0).map(([x,y])=>[x-O[0],y-O[1]]);
  PK.def(276,{S:0.3,summary:'A cam of constant width (a curved triangle) turning inside a square yoke. It touches both sides at once all the way round, so the yoke is pushed to and fro and held positively both ways, with a rest at each end.',
   parts:[{id:'c',name:'Constant-width cam',role:'driver',layer:0,shape:pxPoly(cam),bosses:[[0,-30,14,3.5]]},{id:'y',name:'Square yoke with rods',role:'driven',layer:0,shape:S=>({o:[[-20,-120],[D+20,-120],[D+20,-10],[D+300,-10],[D+300,10],[D+20,10],[D+20,120],[-20,120],[-20,10],[-300,10],[-300,-10],[-20,-10]],h:[[[0,-100],[D,-100],[D,100],[0,100]]]})}],
   ground:[[O[0],O[1],0,0]],fixed:[[-260,-18],[-260,18],[D+260,-18],[D+260,18]].map(([dx,dy])=>({shape:S=>S.rect(60,8,O[0]+dx-D/2,O[1]+dy),l1:0})),
   pose(g){return{c:[O[0],O[1],g.phi],y:[g.mn,O[1],0]};},drive:'Turn the cam by its knob: the yoke moves, rests, and moves back.'});}
 
 /* 277 revolver: cocking the hammer turns the cylinder through a ratchet */
-{const sim=window.MB.SIMS[277],O=[330,280],H=[560,320];
+{const sim=window.MB.OLD[277],O=[330,280],H=[560,320];
  PK.def(277,{S:0.3,summary:'A revolver lock: as the hammer is drawn back, the hand (a pawl hinged on the hammer) pushes a six-toothed ratchet on the back of the cylinder round one chamber, bringing the next chamber in line.',
   parts:[{id:'cy',name:'Cylinder with six chambers',role:'driven',layer:0,shape:S=>({o:S.circle(110,96),h:[S.hole(0,0),...[0,1,2,3,4,5].map(i=>S.circle(20,32,70*Math.cos(i*PI/3),70*Math.sin(i*PI/3)))]})},{id:'rt',name:'Ratchet (glue on the cylinder)',role:'driven',layer:1,shape:S=>S.ratchet(36,6,14,1)},
    {id:'hm',name:'Hammer',role:'driver',layer:1,shape:S=>({o:[[0,8],[-30,-110],[-10,-122],[22,-10],[20,14]],h:[S.hole(0,0)]}),pins:[[0,0,1]].slice(0,0)},{id:'hd',name:'Hand (pawl)',role:'link',layer:2,shape:S=>S.lever([[0,0,7],[Math.hypot(O[0]+30-H[0],O[1]+40-H[1]),0,5]],[[0,0]])}],
@@ -156,7 +156,7 @@ PK.Lib.govModel(287,'A spring governor: springs, not the balls’ weight, resist
   pose(g){const ha=-0.9*g.cock,tip=[O[0]+30,O[1]+40-20*g.cock];return{cy:[O[0],O[1],g.s*TAU/6],rt:[O[0],O[1],g.s*TAU/6],hm:[H[0],H[1],ha],hd:[H[0],H[1],Math.atan2(tip[1]-H[1],tip[0]-H[0])]};},drive:'Draw the hammer back: the cylinder turns one chamber.'});}
 
 /* 278 hoist safety catch */
-{const sim=window.MB.SIMS[278],X=400;
+{const sim=window.MB.OLD[278],X=400;
  const rackPts=s=>{const o=[[X+s*160,40],[X+s*160,480]];for(let y=470;y>=50;y-=18)o.push([X+s*140,y+18],[X+s*140,y],[X+s*130,y+18]);return o;};
  PK.def(278,{S:0.25,up:true,summary:'A safety catch for a hoist cage: two pawls pivoted on the cage are held in by the pull of the rope through a spring link. If the rope breaks, the spring throws the pawls out into the ratchet teeth on the guides and the cage is caught.',
   parts:[{id:'c',name:'Cage',role:'driven',layer:0,shape:S=>({o:[[X-110,0],[X+110,0],[X+110,140],[X-110,140]].map(([x,y])=>[x-X,y]),h:[]}),pins:[[-60,10,1],[60,10,1]]},{id:'p',name:'Safety pawl',role:'link',qty:2,layer:1,shape:S=>S.lever([[0,0,8],[70,0,6]],[[0,0]])}],
@@ -165,14 +165,14 @@ PK.Lib.govModel(287,'A spring governor: springs, not the balls’ weight, resist
   pose(g){const Y=220+g.y,out=g.broke?1:0,o={c:[X,Y,0],p:[]};for(const s of [-1,1])o.p.push([X+s*60,Y+10,s<0?PI-(0.5*out-0)*1:0.5*out*-1]);return o;},drive:'Display model: the pawls swing out when the rope breaks.'});}
 
 /* 280 friction lever windlass (display) */
-{const sim=window.MB.SIMS[280],O=[360,280];
+{const sim=window.MB.OLD[280],O=[360,280];
  PK.def(280,{S:0.25,summary:'A windlass driven by a lever that grips the drum’s rim by friction: on the forward stroke the shoe on the lever jams against the rim and turns the drum; on the back stroke it slips. A pawl (not shown) keeps the drum from running back.',
   parts:[{id:'d',name:'Drum with rim',role:'driven',layer:0,shape:S=>S.disk(130,[[0,0]],96)},{id:'lv',name:'Lever with gripping shoe',role:'driver',layer:1,shape:S=>({o:K.hull([...K.circle(16,24),...K.circle(12,24,0,-330)]),h:[S.hole(0,0)]}),bosses:[[0,-320,14,3.5]]},{id:'sh',name:'Shoe',role:'link',layer:0,shape:S=>S.disk(12,[[0,0]],24)}],
   ground:[[O[0],O[1],0,1]],
   pose(g,s){const la=-PI/2+g.a,G=[O[0]+138*Math.cos(la+0.15),O[1]+138*Math.sin(la+0.15)];return{d:[O[0],O[1],s.w],lv:[O[0],O[1],g.a],sh:[G[0],G[1],0]};},drive:'Rock the lever: the drum turns one way only.'});}
 
 /* 283 handle and pinion work two pump racks */
-{const sim=window.MB.SIMS[283],P=[400,240],m=6;
+{const sim=window.MB.OLD[283],P=[400,240],m=6;
  PK.def(283,{S:0.3,summary:'A swinging handle turns a pinion between two racks, one on each side: as one rack goes up the other comes down, working two pump plungers alternately.',
   parts:[{id:'p',name:'Pinion with handle',role:'driver',layer:0,mesh:K.merge(PK.ext(Sh.gear(60,20),0,PK.TH),PK.ext({o:K.hull([...K.circle(14,24,0,0),...K.circle(10,24,260*Math.cos(-PI/2+0.9),260*Math.sin(-PI/2+0.9))]),h:[]},PK.TH+PK.GAP,PK.TH*2+PK.GAP))},
    {id:'rl',name:'Left rack and plunger',role:'driven',layer:0,shape:S=>{const R=S.rack(-80,180,m,14,{c0:0});return{o:R.o.map(([x,y])=>[y,x]),h:[]};}},{id:'rr',name:'Right rack and plunger',role:'driven',layer:0,shape:S=>{const R=S.rack(-80,180,m,14,{c0:0});return{o:R.o.map(([x,y])=>[-y,x]),h:[]};}}],
@@ -188,14 +188,14 @@ PK.Lib.govModel(287,'A spring governor: springs, not the balls’ weight, resist
   read:()=>'the bob runs round a circle',drive:'Turn the spindle steadily: the bob sweeps a cone.'});}
 
 /* 316, 317 temperature-compensated pendulums (display) */
-for(const n of [316,317]){const sim=window.MB.SIMS[n];if(!sim)continue;const A=[400,60];
+for(const n of [316,317]){const sim=window.MB.OLD[n];if(!sim)continue;const A=[400,60];
  PK.def(n,{S:0.25,up:true,summary:n===316?'A mercury pendulum: the bob is a jar of mercury. When heat lengthens the rod and lowers the bob, the mercury expands upward in the jar, raising its centre of weight by the same amount, so the effective length stays the same.':'A compensation pendulum: brass rods, which expand more than iron, are set to lift the bob as the iron rod stretches, keeping the pendulum’s length constant.',
   parts:[{id:'p',name:n===316?'Pendulum rod with mercury jar':'Pendulum with brass and iron rods',role:'driver',layer:0,mesh:K.merge(PK.ext({o:K.hull([...K.circle(8,20),...K.circle(5,16,0,330)]),h:[Sh.hole(0,0)]},0,PK.TH),n===316?PK.ext(Sh.rect(60,110,0,345),0,PK.TH*2):K.merge(PK.ext(Sh.rect(10,160,-20,250),0,PK.TH),PK.ext(Sh.rect(10,160,20,250),0,PK.TH),PK.ext({o:K.circle(26,40,0,330),h:[]},0,PK.TH*1.5)))}],
   ground:[[A[0],A[1],0,0]],plate:{x0:300,y0:20,x1:500,y1:460},
   pose(g){return{p:[A[0],A[1],g.th]};},drive:'Swing the pendulum.'});}
 
 /* 318 watch regulator: curb pins on a lever over the balance spring */
-{const sim=window.MB.SIMS[318],B=[360,270];
+{const sim=window.MB.OLD[318],B=[360,270];
  PK.def(318,{S:0.25,summary:'A watch regulator: two curb pins on the regulator lever embrace the outer coil of the balance spring. Moving the lever toward F shortens the working length of the spring and the balance swings faster; toward S, slower.',params:sim.params,
   parts:[{id:'b',name:'Balance',role:'driver',layer:0,mesh:K.merge(PK.ext({o:K.circle(110,96),h:[K.circle(100,96)]},0,PK.TH),...[0,1,2].map(k=>{const a=k*TAU/3;return PK.ext({o:K.hull([...K.circle(5,16,10*Math.cos(a),10*Math.sin(a)),...K.circle(5,16,104*Math.cos(a),104*Math.sin(a))]),h:[]},0,PK.TH);}),PK.ext({o:K.circle(14,24),h:[Sh.hole(0,0)]},0,PK.TH))},
    {id:'l',name:'Regulator lever with curb pins',role:'link',layer:1,shape:S=>S.lever([[0,0,14],[200,0,8]],[[0,0]]),bosses:[[88,-5,6,1],[88,5,6,1]]}],
@@ -203,14 +203,14 @@ for(const n of [316,317]){const sim=window.MB.SIMS[n];if(!sim)continue;const A=[
   pose(g,s,phi){const p=(s.P&&s.P.p)||0.3;return{b:[B[0],B[1],g.th],l:[B[0],B[1],-PI/2+p*0.6]};},hardware:['A balance spring: a flat spiral of thin wire (or printed 0.4 mm strip) between the staff and the stud.'],drive:'Set the lever; swing the balance.'});}
 
 /* 319 compensation balance (display) */
-{const sim=window.MB.SIMS[319],B=[400,270],r=130;
+{const sim=window.MB.OLD[319],B=[400,270],r=130;
  PK.def(319,{S:0.25,summary:'A compensation balance: the rim is cut in two, each half of brass outside and steel inside. Heat weakens the balance spring, but it also curls the rim halves inward (brass expands more), carrying their weights nearer the centre so the balance keeps time.',params:sim.params,
   parts:[{id:'b',name:'Balance arm',role:'driver',layer:0,shape:S=>S.lever([[-r,0,8],[0,0,14],[r,0,8]],[[0,0]])},{id:'h',name:'Bimetal rim half with weight',role:'driver',qty:2,layer:1,shape:S=>({o:[...Array.from({length:30},(_,i)=>{const t=0.05+i/29*(PI-0.3);return[r*Math.cos(t),r*Math.sin(t)];}),...Array.from({length:30},(_,i)=>{const t=PI-0.25-i/29*(PI-0.3);return[(r-12)*Math.cos(t),(r-12)*Math.sin(t)];})],h:[]}),bosses:[[ (r-6)*Math.cos(PI-0.6),(r-6)*Math.sin(PI-0.6),5,2.5]]}],
   ground:[[B[0],B[1],0,1]],
   pose(g){return{b:[B[0],B[1],g.th],h:[[B[0],B[1],g.th],[B[0],B[1],g.th+PI]]};},drive:'Swing the balance.'});}
 PK._S(0.3);
 /* 320 Huygens' endless chain (display) */
-{const sim=window.MB.SIMS[320],A=[300,140],B=[500,140],r=50;
+{const sim=window.MB.OLD[320],A=[300,140],B=[500,140],r=50;
  PK.def(320,{S:0.3,up:true,summary:'Huygens’ endless chain: one loop of cord runs over the going pulley on the clock and a winding pulley with a click, with the driving weight hanging in one bight and a small counterweight in the other. Pulling the free side raises the weight, while the going pulley is pulled round all the time: the clock never stops while it is wound.',
   parts:[{id:'a',name:'Going pulley (on the clock)',role:'driven',layer:0,shape:S=>S.disk(r,[[0,0]],64)},{id:'b',name:'Winding pulley with click wheel',role:'driver',layer:0,shape:S=>S.ratchet(r,24,6,1)},{id:'wp',name:'Weight pulley and weight',role:'link',layer:0,mesh:K.merge(PK.ext(Sh.disk(26,[[0,0]],40),0,PK.TH),PK.ext(Sh.rect(60,70,0,61,[]),0,PK.TH))},{id:'cp',name:'Counterweight pulley',role:'link',layer:0,shape:S=>S.disk(22,[[0,0]],40)}],
   ground:[[A[0],A[1],0,0],[B[0],B[1],0,0]],plate:{x0:200,y0:60,x1:600,y1:520},

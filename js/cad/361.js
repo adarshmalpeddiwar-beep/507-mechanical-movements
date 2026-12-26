@@ -17,7 +17,7 @@ const alongX=m=>K.xf(m,M4.Ry(PI/2));/* a part modelled along z, turned to lie al
   read:(phi,g)=>g.on?(g.eng?'engaged':'slid in, waiting'):'slid out',hardware:['A rubber band as the belt, if you want to drive the pulley.'],drive:'Turn the pulley and slide it along with the lever: the shaft is picked up when the pins meet.'});}
 
 /* 362 · slanted-groove traverse */
-{const sim=window.MB.SIMS[362],S=0.3,A=sim.A*S,R=sim.Rd*S,Xp=(sim.Xp-400)*S,zh=U.BT+R+8,tau=Math.atan2(A,R),Ld=(2*sim.A+110)*S;
+{const sim=window.MB.OLD[362],S=0.3,A=sim.A*S,R=sim.Rd*S,Xp=(sim.Xp-400)*S,zh=U.BT+R+8,tau=Math.atan2(A,R),Ld=(2*sim.A+110)*S;
  const ridge=dx=>K.xf(K.prism(K.circle(R+3.5,72),[K.circle(R-1,72)],-1,1),M4.mul(M4.T(dx,0,0),M4.Ry(PI/2+tau)));
  PK.defS(362,{summary:'A drum on a shaft that is free to slide has an endless groove cut slantwise round it, and a fixed pin stands in the groove. As the shaft turns, driven through a long pulley on a feather key, the slanted groove screws the drum one way for half a turn and back for the other half, giving the shaft a to-and-fro traverse once per turn.',cam:{yaw:0.5,pitch:0.35},
   base:()=>[U.plate(-125,-34,115,34),U.wall(-110,0,'x',[[0,zh,U.SHB+0.3]],14,5),U.wall(-55,0,'x',[[0,zh,U.SHB+0.3]],14,5),U.wall(100,0,'x',[[0,zh,U.SHB+0.3]],14,5),K.box(8,8,U.BT,zh+R+14,Xp,-R-10),K.box(8,R+12,zh+R+10,zh+R+16,Xp,-(R+10)/2),K.cyl(1.6,zh+R-4,zh+R+11,16,Xp,0)],
@@ -36,7 +36,7 @@ const alongX=m=>K.xf(m,M4.Ry(PI/2));/* a part modelled along z, turned to lie al
   read:()=>'the rod advances and turns',drive:'Turn the rollers: the rod creeps along and spins.'});}
 
 /* 366 · drill press: bevel gearing, sliding spindle, lever feed */
-{const sim=window.MB.SIMS[366],S=0.3,Z=y=>U.BT+(480-y)*S,zw=Z(150),d1=Math.atan(2),d2=PI/2-d1,R1=21,R2=10.5,apz=zw+R1/Math.tan(d1),F0=(sim.F[0]-sim.X)*S,F1=Z(sim.F[1]);
+{const sim=window.MB.OLD[366],S=0.3,Z=y=>U.BT+(480-y)*S,zw=Z(150),d1=Math.atan(2),d2=PI/2-d1,R1=21,R2=10.5,apz=zw+R1/Math.tan(d1),F0=(sim.F[0]-sim.X)*S,F1=Z(sim.F[1]);
  PK.defS(366,{summary:'A drill press. A bevel pinion on the driving shaft turns a bevel wheel whose bore is keyed to the drill spindle; the spindle slides up and down through the wheel while it turns. A lever pivoted on the frame bears on a collar on the spindle, and drawing it down (by the treadle) feeds the drill into the work.',cam:{yaw:0.6,pitch:0.25},
   base:()=>[U.plate(-48,-30,110,30),K.box(10,16,U.BT,zw-0.5,-42,0),K.box(42,12,zw-6,zw-0.5,-21,0),K.prism(K.circle(10,32),[K.circle(U.SH+0.8,24)],zw-6,zw-0.5),U.wall(45,0,'x',[[0,apz,U.SHB]],14,5),K.box(70,40,U.BT,12,0,0),K.box(30,24,12,20,0,0),K.box(6,6,U.BT,F1+4,F0,-8),K.xf(K.cyl(1.6,-6,4,16),M4.mul(M4.T(F0,0,F1),M4.Rx(PI/2)))],
   parts:[{id:'w',name:'Bevel wheel, 28 teeth (keyed bore)',role:'driven',mesh:U.bevel(R1,28,d1,6)},
@@ -66,7 +66,7 @@ const alongX=m=>K.xf(m,M4.Ry(PI/2));/* a part modelled along z, turned to lie al
   read:(phi,g)=>`cylinder ${(g.t/TAU).toFixed(2)} turns`,drive:'Turn the cylinder: the point moves along it, marking a screw line.'});}
 
 /* 369 · cycloidal pendulum: the cord wraps on cycloidal cheeks */
-{const sim=window.MB.SIMS[369],Sp=sim.S,a=sim.a,z=PK.zl(0)+2;
+{const sim=window.MB.OLD[369],Sp=sim.S,a=sim.a,z=PK.zl(0)+2;
  const cheek=s=>{const o=[];for(let i=0;i<=40;i++){const u=i/40*PI;o.push([Sp[0]+s*a*(u-Math.sin(u)),Sp[1]+a*(1-Math.cos(u))]);}o.push([Sp[0]+s*(a*PI+10),Sp[1]+2*a],[Sp[0]+s*(a*PI+10),Sp[1]-14],[Sp[0],Sp[1]-14]);return s>0?o.reverse():o;};
  const bob=t=>[Sp[0]+a*(t+Math.sin(t)),Sp[1]+4*a-a*(1-Math.cos(t))];
  PK.def(369,{S:0.35,up:true,summary:'Huygens’s cycloidal pendulum. The cord hangs between two cheeks curved as cycloids; as the bob swings, the cord wraps on one cheek and shortens, and the bob is made to move on a cycloid itself. On that curve every swing, large or small, takes exactly the same time.',
@@ -77,7 +77,7 @@ const alongX=m=>K.xf(m,M4.Ry(PI/2));/* a part modelled along z, turned to lie al
   hardware:['A length of thread, tied at the top between the cheeks and to the bob.'],drive:'Swing the bob: the thread wraps on the cheeks and the bob runs on a cycloid.'});}
 
 /* 370, 393 · polishing motions: crank arm with a geared second arm carrying the polisher */
-for(const [n,r1,r2,k,txt] of [[370,120,40,7.3,'A machine for polishing mirrors: the polisher is carried round the mirror by a crank, and turned by a ratchet each round so that it never repeats the same path; the strokes cover the whole face evenly.'],[393,90,50,3.7,'A lens polisher: the polishing cup is carried round by one arm while a second arm, geared to it, swings it in smaller circles, and the cup turns freely on its ball joint, so its strokes never repeat and it wears the lens evenly.']]){const sim=window.MB.SIMS[n];if(!sim)continue;const O=[400,260];
+for(const [n,r1,r2,k,txt] of [[370,120,40,7.3,'A machine for polishing mirrors: the polisher is carried round the mirror by a crank, and turned by a ratchet each round so that it never repeats the same path; the strokes cover the whole face evenly.'],[393,90,50,3.7,'A lens polisher: the polishing cup is carried round by one arm while a second arm, geared to it, swings it in smaller circles, and the cup turns freely on its ball joint, so its strokes never repeat and it wears the lens evenly.']]){const sim=window.MB.OLD[n];if(!sim)continue;const O=[400,260];
  PK.def(n,{S:0.3,summary:txt,
   parts:[{id:'m',name:n===370?'Mirror on its turntable':'Lens',role:'frame',layer:0,shape:S=>S.disk(n===370?190:150,[[0,0]],120)},{id:'a1',name:'Crank arm',role:'driver',layer:1,shape:S=>S.bar(r1,14),pins:[[r1,0,2]]},{id:'a2',name:'Second arm with polisher',role:'link',layer:2,mesh:K.merge(PK.ext(Sh.bar(r2,12,[0]),0,PK.TH),K.cyl(34*0.3,PK.TH,PK.TH+6,40,r2*0.3,0))}],
   ground:[[O[0],O[1],0,1]],
@@ -86,7 +86,7 @@ for(const [n,r1,r2,k,txt] of [[370,120,40,7.3,'A machine for polishing mirrors: 
 
 /* 372 · White's dynamometer: two bevel wheels and the carrier's pinions */
 {const zc=U.BT+34,d1=Math.atan(1.75),d2=PI/2-d1,R1=21,R2=12,b1=R1/Math.tan(d1),b2=R2/Math.tan(d2);
- PK.defS(372,{summary:'White’s dynamometer. The driving shaft’s bevel wheel and the driven shaft’s bevel wheel face each other, and two bevel pinions between them run on the arms of a carrier. The two shafts turn opposite ways; the carrier is pushed round with twice the torque being passed through, and the weight that must hang on its arm to hold it level measures the power.',cam:{yaw:0.55,pitch:0.3},params:window.MB.SIMS[372].params,
+ PK.defS(372,{summary:'White’s dynamometer. The driving shaft’s bevel wheel and the driven shaft’s bevel wheel face each other, and two bevel pinions between them run on the arms of a carrier. The two shafts turn opposite ways; the carrier is pushed round with twice the torque being passed through, and the weight that must hang on its arm to hold it level measures the power.',cam:{yaw:0.55,pitch:0.3},params:window.MB.OLD[372].params,
   base:()=>[U.plate(-85,-34,95,34),U.wall(-70,0,'x',[[0,zc,U.SHB]],14,5),U.wall(70,0,'x',[[0,zc,U.SHB]],14,5),K.box(10,10,U.BT,zc-10,80,0)],
   parts:[{id:'a',name:'Driving bevel wheel on its shaft (the shaft runs on into the carrier hub)',role:'driver',mesh:K.merge(U.bevel(R1,28,d1,6),K.prism(U.octa(U.SH),[],-75+b1,b1+2))},
    {id:'b',name:'Driven bevel wheel on its shaft',role:'driven',mesh:K.merge(U.bevel(R1,28,d1,6),K.prism(U.octa(U.SH),[],-75+b1,0))},
@@ -98,7 +98,7 @@ for(const [n,r1,r2,k,txt] of [[370,120,40,7.3,'A machine for polishing mirrors: 
 
 /* 373 · friction tester: the loaded wagon rests on the turning wheel and is held by a spring balance */
 {const O=[400,360];
- PK.def(373,{S:0.3,up:true,summary:'A friction tester: a little wagon rests on the rim of a turning wheel and is held back by a spring balance. The pull on the spring is the friction; load the wagon more and the pull rises in the same proportion, showing that friction is proportional to the load pressing the surfaces together.',params:window.MB.SIMS[373].params,
+ PK.def(373,{S:0.3,up:true,summary:'A friction tester: a little wagon rests on the rim of a turning wheel and is held back by a spring balance. The pull on the spring is the friction; load the wagon more and the pull rises in the same proportion, showing that friction is proportional to the load pressing the surfaces together.',params:window.MB.OLD[373].params,
   parts:[{id:'w',name:'Wheel with crank knob',role:'driver',layer:0,shape:S=>({o:K.circle(150,120),h:[S.hole(0,0),...[0,1,2,3,4,5].map(k=>K.circle(44,40,92*Math.cos(k*PI/3),92*Math.sin(k*PI/3)))]}),bosses:[[120,0,10,3.5]]},
    {id:'c',name:'Wagon body (load it with nuts or coins)',role:'driven',layer:0,shape:S=>({o:[[-60,-20],[60,-20],[60,20],[-60,20]],h:[S.hole(-40,8),S.hole(40,8)]})}],
   ground:[[O[0],O[1],0,0]],fixed:[{shape:S=>S.rect(8,60,700,O[1]-180),l1:0},{shape:S=>S.rect(70,8,O[0],O[1]-224),l1:0}],
@@ -107,7 +107,7 @@ for(const [n,r1,r2,k,txt] of [[370,120,40,7.3,'A machine for polishing mirrors: 
   hardware:['A rubber band or a small spring balance from the wagon to the post.','Nuts or coins as the load.'],drive:'Turn the wheel steadily and load the wagon: the band stretches more as the load grows.'});}
 
 /* 374 · treadle working an eccentric through an endless band */
-{const sim=window.MB.SIMS[374],Pv=sim.Pv,O=sim.O,r=sim.r;
+{const sim=window.MB.OLD[374],Pv=sim.Pv,O=sim.O,r=sim.r;
  PK.def(374,{S:0.3,up:true,summary:'A treadle drives a shaft through an endless band passed round an eccentric on the shaft. Treading pulls the band and the eccentric round; the flywheel carries the shaft on through the return, so the motion is a steady rotation.',
   parts:[{id:'t',name:'Treadle',role:'driver',layer:0,shape:S=>S.lever([[0,0,18],[300,0,12]],[[0,0]]),bosses:[[250,0,PK.TH+PK.GAP+PK.TH-1,3]]},
    {id:'f',name:'Flywheel with eccentric (one piece)',role:'driven',layer:0,t:2,mesh:K.merge(PK.ext({o:K.circle(120,96),h:[Sh.hole(0,0),...[0,1,2,3,4].map(k=>K.circle(30,32,78*Math.cos(k*TAU/5+0.6),78*Math.sin(k*TAU/5+0.6)))]},0,PK.TH),PK.ext({o:K.circle(34,48,r,0),h:[Sh.hole(0,0)]},PK.TH,2*PK.TH+PK.GAP))}],
@@ -149,7 +149,7 @@ for(const [n,r1,r2,k,txt] of [[370,120,40,7.3,'A machine for polishing mirrors: 
   pose(g){return{s:[F[0],F[1],-g.a]};},drive:'Swing the saw across the log.'});}
 
 /* 379, 380 · cramp drills */
-for(const n of [379,380]){const sim=window.MB.SIMS[n];if(!sim)continue;const S=0.25,through=n===380,X=(sim.X-400)*S,Z=y=>U.BT+(480-y)*S,P=x=>(x-400)*S,yA=200;
+for(const n of [379,380]){const sim=window.MB.OLD[n];if(!sim)continue;const S=0.25,through=n===380,X=(sim.X-400)*S,Z=y=>U.BT+(480-y)*S,P=x=>(x-400)*S,yA=200;
  const frame=()=>[K.prism([[P(180),-7],[P(640),-7],[P(640),7],[P(180),7]],[K.circle(through?6.0:U.SH+0.5,28,X,0)],Z(yA+20),Z(110)),K.box(P(640)-P(580),14,U.BT,Z(110),(P(580)+P(640))/2,0),K.box(P(640)-P(180),14,U.BT,Z(420),(P(180)+P(640))/2,0)];
  const spindle=()=>{const L=through?150*S:120*S,m=[K.prism(U.octa(U.SH),[],0,L),K.lathe([[0.01,-9],[U.SH,0],[0.01,0]],12),K.xf(U.crank(14,3),M4.T(0,0,6))];if(through)m.push(K.prism(K.circle(5.5,24),[],70*S-2.5,70*S));return K.merge(...m);};
  const screw=()=>through?K.merge(K.prism(K.circle(5.6,40),[K.circle(U.SH+0.6,20)],0,80*S),K.prism(K.circle(11,32),[K.circle(U.SH+0.6,16)],80*S,80*S+2.5)):K.merge(K.cyl(4,0,110*S,24),K.prism(K.circle(11,32),[],110*S,110*S+2.5));
@@ -184,7 +184,7 @@ PK.def(381,{S:0.3,summary:'A joiner’s clamp tightened by a wedge: the work lie
   hardware:['A strip of cloth or ribbon threaded over the rollers and under the brush.'],drive:'Turn the brush and draw the cloth through.'});}
 
 /* 384 · volute drawer: a wheel screwing itself along a threaded arm */
-{const sim=window.MB.SIMS[384],S=0.3,rw=24*S,zr=U.BT+rw,La=235*S;
+{const sim=window.MB.OLD[384],S=0.3,rw=24*S,zr=U.BT+rw,La=235*S;
  PK.defS(384,{summary:'An instrument for drawing volutes. A small wheel runs as a nut on a threaded arm pivoted at the centre, and rests on the paper. Swinging the arm round rolls the wheel, and every turn of the wheel screws it one thread further out; since it turns faster the further out it is, the pencil beside it draws a widening (logarithmic) spiral.',cam:{yaw:0.5,pitch:0.6},
   base:()=>[U.plate(-75,-75,75,75),K.cyl(2.2,U.BT,zr+8,20),K.cyl(5,U.BT,zr-4,24)],
   parts:[{id:'a',name:'Threaded arm with centre hub',role:'driver',mesh:K.merge(K.prism(K.circle(5,24),[K.circle(2.5,20)],-3,3),K.xf(U.worm(2.4,1.6,La-6),M4.mul(M4.T(5,0,0),M4.Ry(PI/2))))},
@@ -193,7 +193,7 @@ PK.def(381,{S:0.3,summary:'A joiner’s clamp tightened by a wedge: the work lie
   read:(phi,g)=>`radius ${(g.r*S).toFixed(1)} mm`,drive:'Swing the arm round: the wheel screws itself outward and the pencil draws a volute.'});}
 
 /* 385 · weighted door closer (seen from above) */
-{const sim=window.MB.SIMS[385],H=sim.H,T0=sim.T0,Lk=sim.Lk;
+{const sim=window.MB.OLD[385],H=sim.H,T0=sim.T0,Lk=sim.Lk;
  PK.def(385,{S:0.3,summary:'A door closer seen from above: a link of fixed length joins the door to a slide, and a cord runs from the slide over a pulley to a hanging weight. Opening the door draws the slide away from the pulley and lifts the weight; let go, and the weight pulls the slide back and swings the door shut.',
   parts:[{id:'d',name:'Door',role:'driver',layer:0,shape:S=>({o:[[-10,-10],[300,-10],[300,10],[-10,10]],h:[S.hole(0,0)]}),pins:[[80,0,1]]},{id:'k',name:'Link',role:'link',layer:1,shape:S=>S.bar(Lk,10)},{id:'s',name:'Slide',role:'driven',layer:0,shape:S=>S.rect(40,40,0,0),pins:[[0,0,1]]}],
   ground:[[H[0],H[1],0,0]],fixed:[{shape:S=>S.rect(8,150,T0-26,395),l1:0},{shape:S=>S.rect(8,150,T0+26,395),l1:0},{shape:S=>S.rect(130,14,125,H[1]+10),l1:0},{shape:S=>S.rect(150,14,H[0]+300+85,H[1]+10),l1:0},{shape:S=>({o:K.circle(10,24,T0,490),h:[]}),l1:0}],
@@ -218,7 +218,7 @@ PK.def(381,{S:0.3,summary:'A joiner’s clamp tightened by a wedge: the work lie
   drive:'Lean the ladder over: every step stays level.'});}
 
 /* 388 · board fed by toothed rollers above and smooth rollers below */
-{const sim=window.MB.SIMS[388];
+{const sim=window.MB.OLD[388];
  PK.def(388,{S:0.3,up:true,summary:'Feed rollers for boards: toothed rollers above bite into the board and smooth rollers below support it, all turning together, so the board is carried steadily forward without slipping.',
   parts:[{id:'t',name:'Toothed roller',role:'driver',qty:2,layer:0,shape:S=>S.gear(30,14)},{id:'s',name:'Smooth roller',role:'driven',qty:2,layer:0,shape:S=>S.disk(34)},{id:'b',name:'Board',role:'driven',layer:0,shape:S=>S.rect(400,30,0,0)}],
   ground:[[300,214,0,0],[500,214,0,0],[300,316,0,0],[500,316,0,0]],plate:{x0:60,y0:170,x1:740,y1:370},
@@ -226,7 +226,7 @@ PK.def(381,{S:0.3,summary:'A joiner’s clamp tightened by a wedge: the work lie
   drive:'Turn the rollers: the board is fed through.'});}
 
 /* 390 · lever, two bands, two drums, two ratchets and a flywheel */
-{const sim=window.MB.SIMS[390],S=0.3,X=x=>(x-380)*S,rd=sim.rd*S,R=sim.R*S,r0=sim.r0*S,N=sim.N,zs=U.BT+46,RAT=window.MB.SIMS[321].RAT,La=sim.La*S,zF=zs+(280-110)*S;
+{const sim=window.MB.OLD[390],S=0.3,X=x=>(x-380)*S,rd=sim.rd*S,R=sim.R*S,r0=sim.r0*S,N=sim.N,zs=U.BT+46,RAT=window.MB.OLD[321].RAT,La=sim.La*S,zF=zs+(280-110)*S;
  const ratchet=()=>K.xf(K.prism(RAT.pts(N,r0,R,-1),[U.octa(U.SH+0.12)],-3,3),M4.Ry(PI/2));
  const drum=()=>K.merge(K.xf(K.prism(K.circle(rd,48),[K.circle(U.SHB,24)],-6,6),M4.Ry(PI/2)),K.xf(K.prism(armPts([0,0],[96*S,0],4),[K.circle(U.SHB,24)],6,9),M4.Ry(PI/2)),K.xf(K.cyl(1.4,9,15,12,96*S,0),M4.Ry(PI/2)));
  const pawl=()=>{const b=RAT.pawl(N,sim.r0,sim.R,-1,0,[92,0],48,-3.1,-1.8),tip=[48*S*Math.cos(b),48*S*Math.sin(b)];return K.xf(K.prism(K.hull([...K.circle(3.5,20),...K.circle(1.5,12,tip[0],tip[1])]),[K.circle(1.6,14)],-1.5,1.5),M4.Ry(PI/2));};
@@ -241,7 +241,7 @@ PK.def(381,{S:0.3,summary:'A joiner’s clamp tightened by a wedge: the work lie
   read:(phi,g)=>`shaft ${(g.w/TAU).toFixed(2)} turns`,hardware:['Two cords from the lever ends to the drums, wound opposite ways, and two small weights on cords wound the other way to turn the drums back.'],drive:'Rock the lever: the flywheel turns one way only.'});}
 
 /* 391 · two weighted racks take turns driving the gear */
-{const sim=window.MB.SIMS[391],P=sim.Pg,Rg=sim.Rg,m=2*Rg/18,p=PI*m,c0=((170-p/2)%p+p)%p+p,xm=P[0]-Rg,Lr=c0+12*p;
+{const sim=window.MB.OLD[391],P=sim.Pg,Rg=sim.Rg,m=2*Rg/18,p=PI*m,c0=((170-p/2)%p+p)%p+p,xm=P[0]-Rg,Lr=c0+12*p;
  const rack=()=>{const r=Sh.rack(0,Lr,m,16,{c0});return K.merge(PK.ext({o:r.o.map(([x,y])=>[-y,x]).reverse(),h:[]},0,PK.TH),PK.ext({o:[[-1.25*m-36,Lr],[-1.25*m+4,Lr],[-1.25*m+4,Lr+40],[-1.25*m-36,Lr+40]],h:[]},0,PK.TH));};
  PK.def(391,{S:0.3,up:true,summary:'Two weighted racks take turns to drive a gear. The rack that is falling is swung into mesh and its weight drives the gear; meanwhile the other is swung clear and drawn up. Both mesh on the same side of the gear, one in front of the other, so each drives it the same way and the gear turns continuously.',
   parts:[{id:'g',name:'Gear, two layers wide',role:'driven',layer:0,t:2,mesh:PK.ext(Sh.gear(Rg,18),0,2*PK.TH+PK.GAP)},{id:'fr',name:'Front rack with weight',role:'driver',layer:1,mesh:rack()},{id:'rr',name:'Rear rack with weight',role:'driver',layer:0,mesh:rack()}],
@@ -251,7 +251,7 @@ PK.def(381,{S:0.3,summary:'A joiner’s clamp tightened by a wedge: the work lie
   hardware:['Two cords to hang and draw up the racks.'],drive:'Let each rack fall in mesh in turn, swinging the other clear: the gear keeps turning one way.'});}
 
 /* 392 · jig saw: crank, connecting rod and blade kept taut by a spring */
-{const sim=window.MB.SIMS[392],O=sim.O,r=sim.r,Lc=sim.L,X=O[0];
+{const sim=window.MB.OLD[392],O=sim.O,r=sim.r,Lc=sim.L,X=O[0];
  PK.def(392,{S:0.3,up:true,summary:'A jig saw: a crank below the table draws the blade down through a connecting rod, and a spring above pulls it up again, so the blade is always in tension and saws on the down stroke.',
   parts:[{id:'w',name:'Crank wheel',role:'driver',layer:0,shape:S=>S.disk(60),pins:[[r,0,1]],bosses:[[-40,0,10,3.5]]},{id:'cr',name:'Connecting rod',role:'link',layer:1,shape:S=>S.bar(Lc,10)},{id:'b',name:'Saw frame and blade',role:'driven',layer:0,shape:S=>({o:[[-6,0],[6,0],[6,-230],[-6,-230]],h:[]}),pins:[[0,0,1]]}],
   ground:[[O[0],O[1],0,0]],fixed:[{shape:S=>S.rect(200,16,X-120,308),l1:0},{shape:S=>S.rect(200,16,X+120,308),l1:0},{shape:S=>S.rect(8,90,X-14,140),l1:0},{shape:S=>S.rect(8,90,X+14,140),l1:0},{shape:S=>S.rect(60,10,X,25),l1:0}],
@@ -271,7 +271,7 @@ PK.def(381,{S:0.3,summary:'A joiner’s clamp tightened by a wedge: the work lie
   pose(g){return{p:[O[0],O[1],g.a]};},drive:'Turn the plug a quarter turn: the two passages swap the connections.'});}
 
 /* 397 · crank pin in a slot with arcs at each end: the shuttle pauses at each end of its stroke */
-{const sim=window.MB.SIMS[397],O=sim.O,r=sim.r,al=sim.al,xe=r*Math.cos(al),S0=0.3,hw=(PK.PINR+0.35)/S0,top=r+24;
+{const sim=window.MB.OLD[397],O=sim.O,r=sim.r,al=sim.al,xe=r*Math.cos(al),S0=0.3,hw=(PK.PINR+0.35)/S0,top=r+24;
  const slotHole=()=>{const y1=Math.sqrt((r+hw)**2-(xe+hw)**2),a1=Math.atan2(y1,hw+xe),o=[[-hw,-top],[hw,-top],[hw,-y1]];
    for(let i=1;i<20;i++){const t=-a1+2*a1*i/20;o.push([-xe+(r+hw)*Math.cos(t),(r+hw)*Math.sin(t)]);}o.push([hw,y1],[hw,top],[-hw,top],[-hw,y1]);
    for(let i=1;i<20;i++){const t=PI-a1+2*a1*i/20;o.push([xe+(r+hw)*Math.cos(t),(r+hw)*Math.sin(t)]);}o.push([-hw,-y1]);return o;};

@@ -29,7 +29,7 @@ const flap=(w)=>({o:[[0,-3],[w,-3],[w,3],[0,3]],h:[]});/* a hinged valve flap, h
   pose(phi){return{s:M4.mul(M4.T(-Lx/2*Math.cos(ang),0,zc),M4.mul(M4.Ry(PI/2-ang),M4.mul(M4.Rz(phi),M4.T(0,0,5))))};},read:(phi)=>`screw ${(phi/TAU).toFixed(2)} turns`,drive:'Turn the screw: water climbs pocket by pocket.'});}
 
 /* 444–446 · rams: drive pipe, waste (or cone) valve, air vessel */
-for(const n of [444,445,446]){const sim=window.MB.SIMS[n];if(!sim)continue;const cone=n!==444,close=n===446;
+for(const n of [444,445,446]){const sim=window.MB.OLD[n];if(!sim)continue;const cone=n!==444,close=n===446;
  const walls=close?[R_(240,100,560,120),R_(240,100,260,320),R_(540,100,560,320),R_(240,320,350,340),R_(450,320,560,340)]
   :[R_(20,90,30,240),R_(160,90,170,240),R_(20,240,170,250),{shape:{o:[[150,240],[370,380],[370,400],[150,260]],h:[]},l1:0},R_(cone?370:480,cone?360:400,cone?470:640,cone?370:410),R_(cone?370:480,cone?440:440,cone?470:640,cone?450:450),R_(cone?480:580,cone?150:220,cone?490:590,cone?400:400),R_(cone?530:640,cone?150:220,cone?540:650,cone?400:400),R_(cone?540:640,cone?160:230,cone?760:760,cone?174:244)];
  PK.def(n,{S:0.3,up:true,summary:cone?(close?'The cone valve of the water lifter close up: the rushing water lifts the cone into its seat and stops dead; the shock does the lifting, and the cone falls back by its own weight to start the next stroke.':'A water lifter worked by a cone valve: water running down the drive pipe lifts a cone into its seat, the flow stops dead, and the shock drives a little water through a check valve into the air vessel and up the rising main; then the cone falls and the flow starts again.'):'The hydraulic ram: water running down the drive pipe escapes through the waste valve until it is moving fast enough to slam the valve shut. The sudden stop drives part of the water through the check valve into the air vessel, whose cushion of air sends it steadily up the delivery pipe. Then the waste valve drops open and it all begins again.',
@@ -59,7 +59,7 @@ for(const n of [448,449]){const X=380;
   parts:[{id:'p',name:'Solid plunger with rod',role:'driver',layer:0,mesh:K.merge(PK.ext({o:rc(-46,0,46,20),h:[]},0,PK.TH),PK.ext({o:rc(-5,-210,5,0),h:[]},0,PK.TH))},{id:'ov',name:'Delivery valve flap',role:'link',layer:0,shape:flap(26)},{id:'fv',name:'Foot valve flap',role:'link',layer:0,shape:flap(60)}],
   fixed:[R_(X-60,150,X-48,450),R_(X+48,150,X+60,450),R_(X-60,440,X-10,450),R_(X+10,440,X+60,450),R_(X+60,380,X+220,384),R_(X+60,392,X+204,396),R_(X+204,140,X+208,396),R_(X+216,140,X+220,384)],plate:{x0:280,y0:60,x1:600,y1:500},
   pose(g){return{p:[X,g.y,0],ov:[X+60,388,g.up?0:-0.7],fv:[X-30,440,g.up?-0.7:0]};},drive:'Work the plunger: water is drawn in, then forced up the pipe.'});}
-{const sim=window.MB.SIMS[451],X=300,top=170,bot=380;
+{const sim=window.MB.OLD[451],X=300,top=170,bot=380;
  PK.def(451,{S:0.3,up:true,summary:'A force pump with an air chamber: each downstroke forces water into a closed vessel, compressing the air in its top; the air presses steadily on the water and keeps it flowing out of the delivery pipe in an even stream between strokes, as in a fire engine.',
   parts:[{id:'p',name:'Piston with rod',role:'driver',layer:0,mesh:K.merge(PK.ext({o:rc(-46,0,46,24),h:[]},0,PK.TH),PK.ext({o:rc(-5,-220,5,0),h:[]},0,PK.TH))},{id:'iv',name:'Inlet valve flap',role:'link',layer:0,shape:flap(28)},{id:'ov',name:'Outlet valve flap',role:'link',layer:0,shape:flap(16)}],
   fixed:[R_(X-60,top,X-48,bot),R_(X+48,top,X+60,bot),R_(X-60,bot,X-14,bot+8),R_(X+14,bot,X+60,bot+8),R_(X+60,bot-44,X+180,bot-40),R_(X+60,bot-20,X+180,bot-16),R_(480,140,490,380),R_(570,140,580,380),R_(480,380,580,390),R_(480,130,520,140),R_(536,130,580,140),R_(516,40,520,140),R_(536,40,540,140)],plate:{x0:220,y0:30,x1:600,y1:420},
@@ -156,7 +156,7 @@ PK.def(464,{S:0.3,up:true,summary:'Hero’s fountain: water poured into the open
 
 /* 466 · hydraulic (Bramah) press */
 {const X=520;
- PK.def(466,{S:0.3,up:true,summary:'Bramah’s hydraulic press: a small plunger, worked by a hand lever, forces water into the large cylinder under the ram. The pressure is the same everywhere, so the ram pushes with as many times the plunger’s force as its area is times the plunger’s: here about twenty-five times, multiplied again by the lever.',params:window.MB.SIMS[466].params,
+ PK.def(466,{S:0.3,up:true,summary:'Bramah’s hydraulic press: a small plunger, worked by a hand lever, forces water into the large cylinder under the ram. The pressure is the same everywhere, so the ram pushes with as many times the plunger’s force as its area is times the plunger’s: here about twenty-five times, multiplied again by the lever.',params:window.MB.OLD[466].params,
   parts:[{id:'r',name:'Ram and platen',role:'driven',layer:0,mesh:K.merge(PK.ext({o:rc(-60,-60,60,60),h:[]},0,PK.TH),PK.ext({o:rc(-100,-80,100,-60),h:[]},0,PK.TH))},{id:'p',name:'Small plunger',role:'driver',layer:0,shape:S=>S.rect(16,90,0,45)}],
   fixed:[R_(X-80,200,X-70,460),R_(X+70,200,X+80,460),R_(X-110,60,X+110,80),R_(X-110,80,X-90,480),R_(X+90,80,X+110,480),R_(170,440,X-70,460),R_(214,300,222,440),R_(238,300,246,440)],plate:{x0:150,y0:40,x1:660,y1:500},
   pose(g){const top=330-(g.ram||0);return{r:[X,top,0],p:[230,250+g.y,0]};},drive:'Work the small plunger: the ram rises slowly with great force.'});}
@@ -166,7 +166,7 @@ PK.def(464,{S:0.3,up:true,summary:'Hero’s fountain: water poured into the open
  PK.def(467,{S:0.3,up:true,summary:'A hydraulic jack: each stroke of the hand lever drives the small plunger down and forces liquid under the large ram, lifting the load a little; valves let more liquid in on the return stroke.',
   parts:[{id:'r',name:'Ram',role:'driven',layer:0,shape:S=>S.rect(120,190,0,95)},{id:'h',name:'Hand lever',role:'driver',layer:1,shape:S=>({o:armPts([-45,0],[180,0],12),h:[S.hole(0,0),S.hole(-45,0)]})},{id:'p',name:'Plunger',role:'link',layer:0,shape:S=>S.rect(12,80,0,40),pins:[[0,0,1]]}],
   ground:[[F[0],F[1],0,1]],fixed:[R_(X-80,200,X-66,460),R_(X+66,200,X+80,460),R_(F[0]+20,300,F[0]+28,460),R_(F[0]+42,300,F[0]+50,460),R_(F[0]-6,F[1]+16,F[0]+6,300)],plate:{x0:40,y0:40,x1:580,y1:480},
-  pose(g){const th=-PI/2-0.6+g.a,Lp=[F[0]-45*Math.cos(th),F[1]-45*Math.sin(th)];return{r:[X,140-(window.MB.SIMS[467].h||0)*0.6,0],h:[F[0],F[1],th],p:[F[0]+35,Lp[1]+16,0]};},drive:'Pump the lever: the ram rises.'});}
+  pose(g){const th=-PI/2-0.6+g.a,Lp=[F[0]-45*Math.cos(th),F[1]-45*Math.sin(th)];return{r:[X,140-(window.MB.OLD[467].h||0)*0.6,0],h:[F[0],F[1],th],p:[F[0]+35,Lp[1]+16,0]};},drive:'Pump the lever: the ram rises.'});}
 
 /* 468 · flexible jointed water main */
 PK.def(468,{S:0.25,summary:'A flexible water main for laying across a river: the pipe is made of short lengths joined by ball-and-socket joints, so as it is paid out from the bank it settles into the shape of the river bed without breaking.',
@@ -175,7 +175,7 @@ PK.def(468,{S:0.25,summary:'A flexible water main for laying across a river: the
   pose(g){const n=12,laid=Math.floor(g.u*n),o=[];let prev=[80,130];for(let k=0;k<n;k++){const t=(k+1)/n,bed=[80+640*t,140+2*(1-t)*t*420-10];const p=k<laid?bed:[prev[0]+50,prev[1]];o.push([prev[0],prev[1],Math.atan2(p[1]-prev[1],p[0]-prev[0])]);prev=p;}return{s:o};},drive:'Display: the joints let the pipe follow the river bed.'});
 
 /* 469 · air engine (drawn as a plain cylinder, cross-head and crank) */
-{const sim=window.MB.SIMS[469],O=sim.O,r=sim.r,Lc=sim.L,y=O[1],cx0=60,cw=260;
+{const sim=window.MB.OLD[469],O=sim.O,r=sim.r,Lc=sim.L,y=O[1],cx0=60,cw=260;
  PK.def(469,{S:0.3,summary:'A hot-and-cold air engine, drawn as a plain cylinder: air heated at one end and cooled at the other pushes the piston out and lets it back, and the piston works the crank through a cross-head and connecting rod.',
   parts:[{id:'fw',name:'Flywheel with crank pin',role:'driven',layer:0,shape:S=>({o:K.circle(130,96),h:[S.hole(0,0),...[0,1,2,3,4].map(k=>K.circle(32,32,84*Math.cos(k*TAU/5+0.6),84*Math.sin(k*TAU/5+0.6)))]}),pins:[[r,0,2]]},
    {id:'p',name:'Piston, rod and cross-head',role:'driver',layer:1,mesh:K.merge(PK.ext({o:rc(-220,-56,-190,56),h:[]},0,PK.TH),PK.ext({o:rc(-190,-5,0,5),h:[]},0,PK.TH),PK.ext({o:rc(-22,-22,22,22),h:[]},0,PK.TH)),pins:[[0,0,2]]},{id:'cr',name:'Connecting rod',role:'link',layer:2,shape:S=>S.bar(Lc,12)}],

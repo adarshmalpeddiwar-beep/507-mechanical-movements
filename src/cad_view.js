@@ -133,8 +133,11 @@ const loading={};
 function chunkOf(n){const I=window.CAD.INDEX||{};for(const k in I)if(I[k].indexOf(n)>=0)return k;return null;}
 const inV3=n=>(window.CAD.V3||[]).indexOf(n)>=0;/* rebuilt in revision 3: solid CAD parts in js/cad3 */
 function has(n){return inV3(n)||!!MODELS[n]||!!chunkOf(n);}
-const script=src=>loading[src]||(loading[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>{delete loading[src];rej(new Error('Could not load the 3D model'));};document.head.append(s);}));
+/* files are asked for by version, so a browser never mixes an old page with new files; if one is missing all the same (the site was updated while the page was open), reload once */
+const V=()=>window.SITE_V?'?v='+window.SITE_V:'';
+const lost=rej=>{try{const t=+sessionStorage.getItem('cad-reload')||0;if(!window.claude&&Date.now()-t>60000){sessionStorage.setItem('cad-reload',Date.now());location.replace(location.pathname+'?r='+Date.now()+location.hash);return;}}catch(e){}rej(new Error('The site has just been updated. Reload this page to see the 3D model.'));};
+const script=src=>loading[src]||(loading[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src+V();s.onload=()=>res(true);s.onerror=()=>{delete loading[src];lost(rej);};document.head.append(s);}));
 function load(n){if(inV3(n))return Promise.all([script('js/viewer3.js'),script('js/cad3/'+String(n).padStart(3,'0')+'.js')]);if(MODELS[n])return Promise.resolve(true);const c=chunkOf(n);if(!c)return Promise.resolve(false);
-  return loading[c]||(loading[c]=new Promise((res,rej)=>{const s=document.createElement('script');s.src='js/cad/'+c+'.js';s.onload=()=>res(true);s.onerror=()=>{delete loading[c];rej(new Error('Could not load the 3D model'));};document.head.append(s);}));}
+  return script('js/cad/'+c+'.js');}
 return{MODELS,mount:(h,n,t)=>inV3(n)?window.VIEW3.mount(h,n,t):mount(h,n,t),K,along,has,load};
 })();

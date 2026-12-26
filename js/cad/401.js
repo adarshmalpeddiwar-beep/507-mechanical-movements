@@ -6,14 +6,14 @@ const rotP=(pts,a,c=[0,0])=>pts.map(([x,y])=>[c[0]+x*Math.cos(a)-y*Math.sin(a),c
 const slotArm=(ang,L,s0,s1,w=12)=>({o:rotP(armPts([0,0],[L,0],w),ang),h:[rotP(Sh.slotPts(s0,0,s1,0),ang)]});
 
 /* 403 · cyclograph: two arms at a fixed angle slide on two pins; the joint draws a big arc */
-{const sim=window.MB.SIMS[403],A=sim.A,B=sim.B,g0=sim.geo(0),P0=g0.P,a1=Math.atan2(A[1]-P0[1],A[0]-P0[0]),a2=Math.atan2(B[1]-P0[1],B[0]-P0[0]),La=Math.hypot(A[0]-P0[0],A[1]-P0[1]);
+{const sim=window.MB.OLD[403],A=sim.A,B=sim.B,g0=sim.geo(0),P0=g0.P,a1=Math.atan2(A[1]-P0[1],A[0]-P0[0]),a2=Math.atan2(B[1]-P0[1],B[0]-P0[0]),La=Math.hypot(A[0]-P0[0],A[1]-P0[1]);
  PK.def(403,{S:0.3,summary:'A cyclograph, for drawing an arc too large for compasses: two straight arms joined at a fixed angle are slid against two pins. Because the angle the pins subtend at the joint never changes, the joint, where the pencil is, runs on a circular arc through the pins.',
   parts:[{id:'v',name:'Arms joined at a fixed angle, with pencil hole',role:'driver',layer:0,mesh:K.merge(PK.ext(slotArm(0,(B[0]-A[0])+30,30,(B[0]-A[0])+15),0,PK.TH),PK.ext(slotArm(a2-a1,(B[0]-A[0])+30,30,(B[0]-A[0])+15),0,PK.TH),PK.ext({o:K.circle(14,24),h:[K.circle(5,16)]},0,PK.TH))}],
   ground:[[A[0],A[1],0,0],[B[0],B[1],0,0]],
   pose(g){return{v:[g.P[0],g.P[1],Math.atan2(A[1]-g.P[1],A[0]-g.P[0])]};},drive:'Slide the arms against both pins with a pencil in the joint: it draws a large arc.'});}
 
 /* 404 · arc bow: a tapered strip bent by its cord into a true arc through three points */
-{const sim=window.MB.SIMS[404],s=50,R=(220*220+s*s)/(2*s),Cy=320-s+R,half=Math.asin(240/R);
+{const sim=window.MB.OLD[404],s=50,R=(220*220+s*s)/(2*s),Cy=320-s+R,half=Math.asin(240/R);
  const bow=()=>{const o=[];for(let i=0;i<=40;i++){const t=-PI/2-half+2*half*i/40,w=4+3*Math.cos((i/40-0.5)*PI);o.push([400+(R+w/2)*Math.cos(t),Cy+(R+w/2)*Math.sin(t)]);}for(let i=40;i>=0;i--){const t=-PI/2-half+2*half*i/40,w=4+3*Math.cos((i/40-0.5)*PI);o.push([400+(R-w/2)*Math.cos(t),Cy+(R-w/2)*Math.sin(t)]);}return{o,h:[]};};
  PK.def(404,{S:0.3,summary:'An arc bow for drawing a flat arc through three points: a strip tapered from the middle to the ends is bent by a cord (or screw) until it passes through the three marks. A strip tapered this way bends into a true circular arc, which a pencil can follow.',params:sim.params,
   parts:[{id:'b',name:'Tapered bow strip (print flat and thin; it bends)',role:'driver',layer:0,shape:bow()}],
@@ -22,7 +22,7 @@ const slotArm=(ang,L,s0,s1,w=12)=>({o:rotP(armPts([0,0],[L,0],w),ang),h:[rotP(Sh
   hardware:['A strong thread tied to both ends of the bow to hold the bend.'],drive:'Set the three pins at the marks and bend the bow to touch all three, then run a pencil along it.'});}
 
 /* 405 · hyperbola by thread and rule */
-{const sim=window.MB.SIMS[405],R0=PK.runner(405),g0=R0.at(0);
+{const sim=window.MB.OLD[405],R0=PK.runner(405),g0=R0.at(0);
  PK.def(405,{S:0.3,summary:'Drawing a hyperbola: a rule turns about one focus; a thread, shorter than the rule, runs from its far end to the other focus. Keeping the thread taut against the rule with the pencil, the difference of the pencil’s distances from the two foci stays constant, which is the property of the hyperbola.',
   parts:[{id:'r',name:'Rule',role:'driver',layer:0,shape:S=>({o:armPts([0,0],[420,0],10),h:[S.hole(0,0),S.hole(420,0,4)]})},{id:'p',name:'Pencil block',role:'link',layer:1,shape:S=>S.rect(24,24,0,0,[[0,0,5]])}],
   ground:[[g0.F1[0],g0.F1[1],0,0],[g0.F2[0],g0.F2[1],1,1,false]],
@@ -31,7 +31,7 @@ const slotArm=(ang,L,s0,s1,w=12)=>({o:rotP(armPts([0,0],[L,0],w),ang),h:[rotP(Sh
   hardware:['A thread from the end of the rule to the second focus pin.'],drive:'Swing the rule, keeping the thread taut against it with the pencil.'});}
 
 /* 406 · parabola by thread and square */
-{const sim=window.MB.SIMS[406],R0=PK.runner(406),g0=R0.at(0),F=g0.F,dy=g0.dy;
+{const sim=window.MB.OLD[406],R0=PK.runner(406),g0=R0.at(0),F=g0.F,dy=g0.dy;
  PK.def(406,{S:0.3,summary:'Drawing a parabola: a square slides along a straight edge (the directrix); a thread as long as the square’s upright runs from its top to the focus. Held taut against the upright by the pencil, the thread keeps the pencil as far from the focus as from the edge, which traces a parabola.',
   parts:[{id:'q',name:'Square (foot and upright)',role:'driver',layer:0,shape:S=>({o:[[-40,0],[40,0],[40,-20],[14,-20],[14,-(dy-g0.top+40)],[0,-(dy-g0.top+40)],[0,-20],[-40,-20]],h:[]})},{id:'p',name:'Pencil block',role:'link',layer:1,shape:S=>S.rect(22,22,0,0,[[0,0,5]])}],
   ground:[[F[0],F[1],1,1,false]],fixed:[{shape:S=>S.rect(640,14,400,dy+7),l1:0}],
@@ -48,14 +48,14 @@ const slotArm=(ang,L,s0,s1,w=12)=>({o:rotP(armPts([0,0],[L,0],w),ang),h:[rotP(Sh
   drive:'Swing each radius bar in turn: the two arcs meet in the point of the arch.'});}
 
 /* 408 · centrolinead */
-{const sim=window.MB.SIMS[408],A=sim.A,B=sim.B,V=sim.V,R0=PK.runner(408),g0=R0.at(0),H0=g0.H,aV=g0.ang,aA=Math.atan2(A[1]-H0[1],A[0]-H0[0])-aV,aB=Math.atan2(B[1]-H0[1],B[0]-H0[0])-aV,LA=Math.hypot(A[0]-H0[0],A[1]-H0[1]),LB=Math.hypot(B[0]-H0[0],B[1]-H0[1]);
+{const sim=window.MB.OLD[408],A=sim.A,B=sim.B,V=sim.V,R0=PK.runner(408),g0=R0.at(0),H0=g0.H,aV=g0.ang,aA=Math.atan2(A[1]-H0[1],A[0]-H0[0])-aV,aB=Math.atan2(B[1]-H0[1],B[0]-H0[0])-aV,LA=Math.hypot(A[0]-H0[0],A[1]-H0[1]),LB=Math.hypot(B[0]-H0[0],B[1]-H0[1]);
  PK.def(408,{S:0.3,summary:'A centrolinead, for ruling lines towards a vanishing point far off the drawing: a straight-edge carries two arms set at fixed angles, and the arms are slid against two pins. The joint runs on the circle through the pins and the far point, so the edge always points at that point.',
   parts:[{id:'c',name:'Straight-edge with two arms',role:'driver',layer:0,mesh:K.merge(PK.ext({o:[[0,-8],[560,-8],[560,8],[0,8]],h:[]},0,PK.TH),PK.ext(slotArm(aA,LA+50,LA-30,LA+40),0,PK.TH),PK.ext(slotArm(aB,LB+50,LB-30,LB+40),0,PK.TH),PK.ext({o:K.circle(12,24),h:[]},0,PK.TH))}],
   ground:[[A[0],A[1],0,0],[B[0],B[1],0,0]],plate:{x0:140,y0:100,x1:780,y1:420},
   pose(g){return{c:[g.H[0],g.H[1],g.ang]};},drive:'Slide the arms along the two pins and rule along the edge: every line runs to the same far point.'});}
 
 /* 409 · proportional compasses */
-{const sim=window.MB.SIMS[409],Lc=sim.L,f=0.35,P=[400,70+f*Lc];
+{const sim=window.MB.OLD[409],Lc=sim.L,f=0.35,P=[400,70+f*Lc];
  const leg=()=>({o:[[-f*Lc,0],[-f*Lc+30,-14],[(1-f)*Lc-30,-14],[(1-f)*Lc,0],[(1-f)*Lc-30,14],[-f*Lc+30,14]],h:[Sh.slotPts((0.25-f)*Lc,0,(0.5-f)*Lc,0)]});
  PK.def(409,{S:0.3,summary:'Proportional compasses: two legs pointed at both ends, joined by a pivot that can be slid along slots in the legs. The openings at the two ends are in the ratio of the leg lengths on either side of the pivot, so a distance taken with one end is copied enlarged or reduced at the other.',params:sim.params,
   parts:[{id:'l1',name:'Leg with slot',role:'driver',layer:0,shape:leg()},{id:'l2',name:'Leg with slot',role:'link',layer:1,shape:leg()}],
@@ -63,13 +63,13 @@ const slotArm=(ang,L,s0,s1,w=12)=>({o:rotP(armPts([0,0],[L,0],w),ang),h:[rotP(Sh
   pose(g){return{l1:[P[0],P[1],PI/2-g.al/2],l2:[P[0],P[1],PI/2+g.al/2]};},hardware:['A small bolt and wing nut for the sliding pivot, if you want to move it.'],drive:'Open the compasses: the long ends open wider in proportion.'});}
 
 /* 410 · centring tool */
-PK.def(410,{S:0.3,summary:'A centring tool: two pins equally spaced either side of a scriber on a cross-bar. Laid across a bar with the pins against its two edges, the scriber marks the exact middle, whatever the width (within the pins’ reach).',params:window.MB.SIMS[410].params,
+PK.def(410,{S:0.3,summary:'A centring tool: two pins equally spaced either side of a scriber on a cross-bar. Laid across a bar with the pins against its two edges, the scriber marks the exact middle, whatever the width (within the pins’ reach).',params:window.MB.OLD[410].params,
   parts:[{id:'t',name:'Centring tool (pins and scriber hole)',role:'driver',layer:1,mesh:K.merge(PK.ext({o:[[-90,-20],[90,-20],[90,0],[-90,0]],h:[Sh.hole(0,-6,4)]},0,PK.TH),K.cyl(1.8,-6,0,14,-60*0.3,-0*0.3+6*0.3),K.cyl(1.8,-6,0,14,60*0.3,6*0.3))}],
   fixed:[{shape:S=>S.rect(120,240,400,320),l1:0}],plate:{x0:280,y0:180,x1:520,y1:460},
   pose(){return{t:[400,240,0]};},drive:'Lay the tool across the bar with both pins against its edges and mark through the middle hole.'});
 
 /* 411 · self-recording level */
-{const sim=window.MB.SIMS[411],gnd=x=>380-40*Math.sin(x/90)-20*Math.sin(x/37);
+{const sim=window.MB.OLD[411],gnd=x=>380-40*Math.sin(x/90)-20*Math.sin(x/37);
  const prof=()=>{const o=[[60,500]];for(let x=60;x<=760;x+=10)o.push([x,gnd(x)]);o.push([760,500]);return{o,h:[]};};
  PK.def(411,{S:0.25,up:true,summary:'A self-recording level: a carriage rolls over the ground, and a pendulum hung in it always hangs straight down while the carriage tilts on the slopes; the pendulum’s pen, working against a moving paper, records the rise and fall of the ground as a profile.',
   parts:[{id:'c',name:'Carriage on two wheels',role:'driver',layer:0,mesh:K.merge(PK.ext({o:[[-50,-50],[50,-50],[50,-20],[-50,-20]],h:[]},0,PK.TH),PK.ext({o:K.circle(12,24,-36,-12),h:[]},0,PK.TH),PK.ext({o:K.circle(12,24,36,-12),h:[]},0,PK.TH))},{id:'pd',name:'Pendulum with pen',role:'link',layer:1,shape:S=>({o:armPts([0,0],[0,-120],9),h:[]})}],
@@ -78,7 +78,7 @@ PK.def(410,{S:0.3,summary:'A centring tool: two pins equally spaced either side 
 
 /* 412 · capstan with gears in its base for single or triple purchase */
 {const z1=U.BT+2,z2=z1+5,zd=z2+5,Rd=25,Hd=30,C=22.5;
- PK.defS(412,{summary:'A capstan with gearing in its base. For a light pull the head is locked to the drum and they turn together (single purchase); for a heavy one the head drives the drum through a reverted train of gears in the base, 12 to 18 and 10 to 20, so the drum turns a third as fast with three times the pull (triple purchase).',cam:{yaw:0.5,pitch:0.35},params:window.MB.SIMS[412].params,
+ PK.defS(412,{summary:'A capstan with gearing in its base. For a light pull the head is locked to the drum and they turn together (single purchase); for a heavy one the head drives the drum through a reverted train of gears in the base, 12 to 18 and 10 to 20, so the drum turns a third as fast with three times the pull (triple purchase).',cam:{yaw:0.5,pitch:0.35},params:window.MB.OLD[412].params,
   base:()=>[U.plate(-45,-45,60,45),K.cyl(2.2,U.BT,zd-1,16,C,0),K.cyl(5,U.BT,z1-0.4,24,C,0),K.cyl(5,U.BT,z1-0.4,24,0,0)],
   parts:[{id:'h',name:'Head with bars, spindle and 12-tooth pinion',role:'driver',mesh:K.merge(K.prism(U.octa(U.SH),[],0,zd+Hd+14-z1),U.spur(9,12,4),K.xf(K.prism(K.circle(14,40),[U.octa(U.SH+0.12)],0,7),M4.T(0,0,zd+Hd+2-z1)),...[0,1,2,3,4,5].map(k=>K.xf(K.box(56,4,zd+Hd+3-z1,zd+Hd+7-z1,40,0),M4.Rz(k*PI/3))))},
    {id:'d',name:'Drum with 20-tooth gear (turns loose on the spindle)',role:'driven',mesh:K.merge(U.spur(15,20,4,{bore:'round'}),K.lathe([[U.SHB,5],[Rd+3,5],[Rd+3,7],[Rd,8],[Rd,5+Hd-3],[Rd+3,5+Hd-2],[Rd+3,5+Hd],[U.SHB,5+Hd]],64))},
@@ -98,7 +98,7 @@ L.crankSlideModel(417,'A bent (cranked) shaft works a block sliding in a slotted
 L.crankSlideModel(418,'A slide valve moved by a crank, its rod running on rollers between guide bars so that the friction of the valve gear is small.');
 
 /* 419 · self-rocking cradle: crank and rod rock the cradle */
-{const sim=window.MB.SIMS[419],Pv=sim.Pv,O=sim.O,r=sim.r,La=sim.La,Qr=[Pv[0]+120,Pv[1]+La],Lr=Math.hypot(O[0]-Qr[0],O[1]-Qr[1]);
+{const sim=window.MB.OLD[419],Pv=sim.Pv,O=sim.O,r=sim.r,La=sim.La,Qr=[Pv[0]+120,Pv[1]+La],Lr=Math.hypot(O[0]-Qr[0],O[1]-Qr[1]);
  const cradle=()=>{const o=[[-160,150],[160,150]];for(let i=1;i<=20;i++){const t=i/20;o.push([160*(1-t)*(1-t)+2*(1-t)*t*140+0,150*(1-t)*(1-t)+2*(1-t)*t*260+270*t*t]);}for(let i=19;i>=1;i--){const t=i/20;o.push([-(160*(1-t)*(1-t)+2*(1-t)*t*140),150*(1-t)*(1-t)+2*(1-t)*t*260+270*t*t]);}return o;};
  PK.def(419,{S:0.3,up:true,summary:'A self-rocking cradle: a clockwork-driven wheel carries a crank pin, and a rod from the pin to an arm on the cradle rocks it gently to and fro, a crank-and-rocker linkage.',
   parts:[{id:'c',name:'Cradle with hanger and arm',role:'driven',layer:0,mesh:K.merge(PK.ext({o:armPts([0,0],[0,150],8),h:[Sh.hole(0,0)]},0,PK.TH),PK.ext({o:cradle(),h:[]},0,PK.TH),PK.ext({o:armPts([0,150],[120,La],8),h:[]},0,PK.TH)),pins:[[120,La,1]]},
@@ -114,7 +114,7 @@ L.crankSlideModel(418,'A slide valve moved by a crank, its rod running on roller
   pose(g){return{h:[F[0],F[1],PI-g.a]};},hardware:['A small spring or rubber band from the hammer to a peg, to lift it clear of the bell.'],drive:'Lift the hammer and let it fall: it strikes and springs back clear.'});}
 
 /* 421 · trunk engine */
-{const sim=window.MB.SIMS[421],O=sim.O,r=sim.r,Lc=sim.L,Lt=sim.Lt,y=O[1],cx0=140,cw=300;
+{const sim=window.MB.OLD[421],O=sim.O,r=sim.r,Lc=sim.L,Lt=sim.Lt,y=O[1],cx0=140,cw=300;
  PK.def(421,{S:0.3,summary:'A trunk engine: a tube (the trunk) is fixed to the piston and passes out through the cylinder cover. The connecting rod is jointed to the piston deep inside the trunk, so a long rod fits into a short engine, as in many marine engines.',
   parts:[{id:'fw',name:'Flywheel with crank pin',role:'driven',layer:0,shape:S=>({o:K.circle(100,96),h:[S.hole(0,0),...[0,1,2,3,4].map(k=>K.circle(24,32,64*Math.cos(k*TAU/5+0.6),64*Math.sin(k*TAU/5+0.6)))]}),pins:[[r,0,2]]},
    {id:'p',name:'Piston and trunk',role:'driver',layer:1,mesh:K.merge(PK.ext({o:[[-15,-56],[15,-56],[15,56],[-15,56]],h:[]},0,PK.TH),PK.ext({o:[[15,-22],[15+Lt,-22],[15+Lt,22],[15,22]],h:[]},0,PK.TH)),pins:[[0,0,2]]},
@@ -124,7 +124,7 @@ L.crankSlideModel(418,'A slide valve moved by a crank, its rod running on roller
   pose(g){return{fw:[O[0],O[1],g.phi+PI],p:[g.x,y,0],cr:[g.x,y,Math.atan2(g.pin[1]-y,g.pin[0]-g.x)]};},drive:'Turn the flywheel: the piston and trunk slide in and out.'});}
 
 /* 422 · sector engine */
-{const sim=window.MB.SIMS[422],A=[250,330],O=[560,330],d=sim.dOff(),g0=PK.runner(422).at(0);
+{const sim=window.MB.OLD[422],A=[250,330],O=[560,330],d=sim.dOff(),g0=PK.runner(422).at(0);
  const vaneArm=()=>K.merge(PK.ext({o:armPts([0,0],[163*Math.cos(d),163*Math.sin(d)],6),h:[Sh.hole(0,0)]},0,PK.TH),PK.ext({o:armPts([0,0],[200,0],8),h:[Sh.hole(0,0)]},0,PK.TH),PK.ext({o:K.circle(16,24),h:[Sh.hole(0,0)]},0,PK.TH));
  const sect=()=>{const o=[];const a0=-PI/2-0.9,a1=-PI/2+0.9;for(let i=0;i<=40;i++){const t=a0+(a1-a0)*i/40;o.push([A[0]+180*Math.cos(t),A[1]+180*Math.sin(t)]);}for(let i=40;i>=0;i--){const t=a0+(a1-a0)*i/40;o.push([A[0]+167*Math.cos(t),A[1]+167*Math.sin(t)]);}return o;};
  PK.def(422,{S:0.3,summary:'An engine with a sector-shaped cylinder: the piston is a vane that swings about the centre of the sector, steam pushing on one face of it. The vane’s shaft carries an arm which works the crank through a connecting rod.',
@@ -134,7 +134,7 @@ L.crankSlideModel(418,'A slide valve moved by a crank, its rod running on roller
   pose(g){return{v:[A[0],A[1],g.th],cr:[g.T[0],g.T[1],Math.atan2(g.pin[1]-g.T[1],g.pin[0]-g.T[0])],fw:[O[0],O[1],g.phi]};},drive:'Turn the flywheel: the vane swings to and fro in its sector.'});}
 
 /* 423 · Root's double-quadrant engine */
-{const sim=window.MB.SIMS[423],A=sim.A,O=sim.O,r=sim.r,La=sim.La,E0=[A[0],A[1]-La],Lr=Math.hypot(O[0]-E0[0],O[1]-E0[1]);
+{const sim=window.MB.OLD[423],A=sim.A,O=sim.O,r=sim.r,La=sim.La,E0=[A[0],A[1]-La],Lr=Math.hypot(O[0]-E0[0],O[1]-E0[1]);
  const quad=s=>{const o=[],a0=s-0.7,a1=s+0.7;for(let i=0;i<=30;i++){const t=a0+(a1-a0)*i/30;o.push([A[0]+170*Math.cos(t),A[1]+170*Math.sin(t)]);}for(let i=30;i>=0;i--){const t=a0+(a1-a0)*i/30;o.push([A[0]+159*Math.cos(t),A[1]+159*Math.sin(t)]);}return o;};
  PK.def(423,{S:0.3,summary:'Root’s double-quadrant engine: two vane pistons on one rocking shaft swing in two quadrant-shaped cylinders on opposite sides of the shaft. An arm on the shaft drives the crank through a connecting rod.',
   parts:[{id:'v',name:'Rocking shaft with two vanes and arm',role:'driver',layer:0,mesh:K.merge(PK.ext({o:armPts([-156,0],[156,0],6),h:[Sh.hole(0,0)]},0,PK.TH),PK.ext({o:armPts([0,0],[0,-La],8),h:[]},0,PK.TH)),pins:[[0,-La,1]]},{id:'cr',name:'Connecting rod',role:'link',layer:1,shape:S=>S.bar(Lr,10)},{id:'fw',name:'Flywheel with crank pin',role:'driven',layer:0,shape:S=>S.disk(80),pins:[[r,0,1]]}],
@@ -157,7 +157,7 @@ L.crankSlideModel(418,'A slide valve moved by a crank, its rod running on roller
   pose(g){const Pc=[O[0]+e*Math.cos(g.phi),O[1]+e*Math.sin(g.phi)],top=Pc[1]-Math.sqrt(r*r-(O[0]-Pc[0])**2);return{p:[O[0],O[1],g.phi],a:[O[0],top,0]};},drive:'Turn the shaft: the piston rolls round and the abutment rides up and down on it.'});}
 
 /* 426–428 · rotary engines with sliding pistons (vanes) */
-for(const n of [426,427,428,455,456]){const sim=window.MB.SIMS[n];if(!sim||!sim.ro)continue;const o=sim.ro,O=[400,265],R=150,e=o.e,rr=o.rr,Rc=[O[0]+e,O[1]],Lv=R+e-rr+25,vw=14;
+for(const n of [426,427,428,455,456]){const sim=window.MB.OLD[n];if(!sim||!sim.ro)continue;const o=sim.ro,O=[400,265],R=150,e=o.e,rr=o.rr,Rc=[O[0]+e,O[1]],Lv=R+e-rr+25,vw=14;
  const rotor=()=>{const pts=[],M=240;for(let i=0;i<M;i++){const t=i/M*TAU;let r_=rr;for(let k=0;k<o.N;k++){const d=Math.atan2(Math.sin(t-k*TAU/o.N),Math.cos(t-k*TAU/o.N));if(Math.abs(d*rr)<vw/2+1.2)r_=Math.max(14,R-e-(o.abut?32:o.abut1?46:0)-Lv-4);}pts.push([r_*Math.cos(t),r_*Math.sin(t)]);}return{o:pts,h:[Sh.hole(0,0)]};};
  PK.def(n,{S:0.3,summary:n===455?'An old rotary pump: four vanes slide in slots of a drum set off-centre in the round case. Each vane is pushed out against the case; the spaces between them grow on the inlet side, drawing water in, and shrink on the outlet side, driving it out.':n===456?'A rotary pump whose sliding pistons are guided by a fixed heart-shaped cam inside the drum, so they are drawn in just as they pass the abutment and pushed out against the case again beyond it.':n===426?'A rotary engine with two sliding pistons passing fixed abutments: the pistons slide in slots of a central drum, pushed out against the case by springs (or a cam) and drawn in as they pass the abutments that divide steam from exhaust.':n===427?'A rotary engine whose drum is set off-centre in the case: two pistons sliding in slots in the drum are pushed out against the case, sliding out and in as the drum turns, and steam pressing on the exposed piston drives it round.':'A rotary engine with a flexible lining: the case is lined with rubber pressed inward by rollers, so the sliding pistons are always sealed against it as they slide out and in round the off-centre drum.',
   parts:[{id:'d',name:'Drum with piston slots',role:'driver',layer:0,shape:rotor()},{id:'v',name:'Sliding piston (vane)',role:'link',qty:o.N,layer:0,shape:S=>S.rect(Lv,vw-0.8,-Lv/2,0)}],

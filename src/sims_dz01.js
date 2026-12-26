@@ -61,7 +61,8 @@ const turnArrow=(V,x,z,r,dir,col)=>{const c=[V.X(x),V.Z(z)],R=r*V.s;dir>0?arcArr
 return{loop,len3,openL,mate,step,toward,view,wheel,cord,drum,shaftX,flatFront,standard,floor,walk,turnArrow,hyp};
 })();
 const to3=(pts,y=0)=>pts.map(p=>[p[0],typeof y==='function'?y(p):y,p[1]]);
-function reg3(n,o){o.num=n;o.fresh=function(){return{};};o.reset=function(){this.S={};};o.S={};
+const SIMS_OLD={};/* earlier versions, still read by old CAD chunks */
+function reg3(n,o){o.num=n;o.fresh=function(){return{};};o.reset=function(){this.S={};};o.S={};if(SIMS_NEW[n]&&!SIMS_OLD[n])SIMS_OLD[n]=SIMS_NEW[n];
   o.update=function(phi){this.g=this.kin(phi,this.P,this.S);this.g.phi=phi;};return reg(o);}
 
 /* ===== 1 · 2 — open and crossed belt ===== */

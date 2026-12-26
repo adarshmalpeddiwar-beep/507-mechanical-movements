@@ -5,7 +5,7 @@ const hubArc=(pts,r=18)=>{/* pie sector (last point at the centre) → sector wi
 const axle=(top,knob=true)=>{/* glued-in pinion axle (mm, from z=0 up to `top`), optional knob */const m=[K.cyl(PK.PINR-0.05,0,top,24)];if(knob)m.push(K.cyl(5,top,top+7,32));return K.merge(...m);};
 
 /* 191 scroll gear and sliding pinion */
-for(const n of [191,414]){const sim=window.MB.SIMS[n];if(!sim||!sim.O)continue;const O=sim.O,rp=sim.rp;
+for(const n of [191,414]){const sim=window.MB.OLD[n];if(!sim||!sim.O)continue;const O=sim.O,rp=sim.rp;
  PK.def(n,{S:0.3,summary:'A scroll gear: its teeth run along a spiral, so the driving radius grows steadily through the turn. The pinion rides on a carriage that slides along a guide, held against the scroll by a rubber band, and turns faster and faster as the radius grows.',
   parts:[{id:'sc',name:'Scroll gear',role:'driver',layer:1,shape:pxPoly(sim.outline),bosses:[[-30,18,14,3.5]]},{id:'p',name:'Pinion, 10 teeth',role:'driven',layer:1,shape:S=>S.gear(rp,10)},
    {id:'cg',name:'Carriage',role:'link',layer:0,shape:S=>S.rect(60,40,0,0,[]),pins:[[0,0,1]]}],
@@ -38,7 +38,7 @@ for(const n of [191,414]){const sim=window.MB.SIMS[n];if(!sim||!sim.O)continue;c
   read:(phi)=>`rolls ${(phi/24/TAU).toFixed(2)} turns, opposite ways`,drive:'Turn the crank: the wheels and their rolls turn opposite ways.'});}
 
 /* 196 pinion B fixed; the arm on B's axis carries wheel A; a rod from A's crank pin to a fixed point swings the arm */
-{const sim=window.MB.SIMS[196],G=sim.G,F=sim.F,d=sim.rB+sim.rA;
+{const sim=window.MB.OLD[196],G=sim.G,F=sim.F,d=sim.rB+sim.rA;
  PK.def(196,{S:0.3,summary:'Pinion B turns on a fixed axis. An arm pivoted on the same axis carries wheel A in mesh with it, and a rod ties a crank pin on A to a fixed point. As B turns, A rolls round it as far as the rod allows, so the arm is pushed to and fro with an irregular swing.',
   parts:[{id:'arm',name:'Arm',role:'driven',layer:0,shape:S=>S.bar(d,22,[0]),pins:[[d,0,1]]},{id:'b',name:`Pinion B, ${sim.ZB} teeth`,role:'driver',layer:1,shape:S=>S.gear(sim.rB,sim.ZB),bosses:[[0,-22,14,3.5]]},
    {id:'a',name:`Wheel A, ${sim.ZA} teeth`,role:'driven',layer:1,shape:S=>S.gear(sim.rA,sim.ZA),pins:[[sim.e,0,3]]},{id:'rod',name:'Rod',role:'link',layer:3,shape:S=>S.bar(sim.Lr,10)}],
@@ -46,7 +46,7 @@ for(const n of [191,414]){const sim=window.MB.SIMS[n];if(!sim||!sim.O)continue;c
   pose(g){return{arm:[G[0],G[1],g.al],b:[G[0],G[1],g.phi],a:[g.C[0],g.C[1],g.tA],rod:[g.pin[0],g.pin[1],Math.atan2(F[1]-g.pin[1],F[0]-g.pin[0])]};},drive:'Turn pinion B by its knob and watch the arm swing.'});}
 
 /* 198 lifting mangle rack */
-{const sim=window.MB.SIMS[198],P=sim.Pc,S0=0.42,rp=sim.rp,Z=sim.Z,n=sim.n,p=TAU*rp/Z,Ls=(n-1)*p,yh=sim.yh,Lr=sim.Lr;PK._S(S0);
+{const sim=window.MB.OLD[198],P=sim.Pc,S0=0.42,rp=sim.rp,Z=sim.Z,n=sim.n,p=TAU*rp/Z,Ls=(n-1)*p,yh=sim.yh,Lr=sim.Lr;PK._S(S0);
  const bar=[[-24,-14],[Ls+24,-14],[Ls+24,14],[Ls-28,14],[Ls-28,yh+12],[Ls-52,yh+12],[Ls-52,14],[52,14],[52,yh+12],[28,yh+12],[28,14],[-24,14]];
  PK.def(198,{S:S0,summary:'Brown’s modification of the mangle rack: the pinion turns on a fixed axis and never rises or falls. Instead the row of pins is hung from the sliding frame by two parallel rods. At each end the pinion climbs round the end pin, lifting (or lowering) the rack by its own motion, and carries on along the other side, so the frame runs back and forth.',
   parts:[{id:'f',name:'Sliding frame',role:'driven',layer:0,shape:S=>S.rect(Ls+120,34,Ls/2,yh+5,[]),pins:[[40,yh,2],[Ls-40,yh,2]]},
@@ -60,7 +60,7 @@ for(const n of [191,414]){const sim=window.MB.SIMS[n];if(!sim||!sim.O)continue;c
  PK._S(0.3);}
 
 /* 205 two-cam pinion and a wheel with pins on both faces */
-{const sim=window.MB.SIMS[205],P=[280,265],W=[480,265],th=PK.TH,gp=PK.GAP;
+{const sim=window.MB.OLD[205],P=[280,265],W=[480,265],th=PK.TH,gp=PK.GAP;
  const pu=K.cyl(1.4,0,2*th+gp,20),pd=K.cyl(1.4,-(th+gp),th,20);
  PK.def(205,{S:0.3,summary:'A pinion made of two cams set half a turn apart on different levels, and a wheel with eight pins standing up from its top face and eight hanging from its underside, in between. The lower cam pushes a lower pin on one step and the upper cam an upper pin on the next, so the wheel moves on two steps for each turn of the pinion.',
   parts:[{id:'w',name:'Wheel with 16 pin holes',role:'driven',layer:1,shape:S=>({o:S.circle(140,120),h:[S.hole(0,0),...Array.from({length:16},(_,i)=>S.hole(120*Math.cos(i*TAU/16),120*Math.sin(i*TAU/16),1.45/0.3))]})},
@@ -72,7 +72,7 @@ for(const n of [191,414]){const sim=window.MB.SIMS[n];if(!sim||!sim.O)continue;c
   drive:'Turn the cams by the knob: the wheel steps on twice per turn.'});}
 
 /* 208 pin wheel with three rings of pins and a slotted pinion sliding on a square shaft */
-{const sim=window.MB.SIMS[208],s=0.3,Rk=sim.Rk.map(r=>r*s),rp=sim.rp*s,Zp=sim.Zp,Rw=170*s,z0=U.BT+3,zt=z0+4,hp=7,zc=zt+rp+1.2;
+{const sim=window.MB.OLD[208],s=0.3,Rk=sim.Rk.map(r=>r*s),rp=sim.rp*s,Zp=sim.Zp,Rw=170*s,z0=U.BT+3,zt=z0+4,hp=7,zc=zt+rp+1.2;
  const wheel=K.merge(K.prism(K.circle(Rw,120),[K.circle(U.SHB,32)],0,4),...sim.Rk.flatMap((R,j)=>{const n=Math.round(R/4);return Array.from({length:n},(_,i)=>K.cyl(1.5,3.9,4+hp,16,Rk[j]*Math.cos(i*TAU/n),Rk[j]*Math.sin(i*TAU/n)));}),K.cyl(3,4,12,20,-30,0));
  PK.defS(208,{summary:'A pin wheel with three rings of pins, all at the same pitch, and a slotted pinion that slides along a square shaft lying across the wheel. Slide the pinion over the inner, middle or outer ring and the same wheel turns it at three different speeds.',cam:{yaw:0.5,pitch:0.5},
   params:sim.params,base:()=>[U.plate(-Rw-6,-Rw-6,Rw+40,Rw+6),K.cyl(4.6,U.BT,z0-0.2,28,0,0),K.cyl(U.SH*0.95,U.BT,zt+3,8,0,0),U.wall(Rw+10,0,'x',[[0,zc]],16,5,zc+8),U.wall(Rw+30,0,'x',[[0,zc]],16,5,zc+8)],
@@ -81,7 +81,7 @@ for(const n of [191,414]){const sim=window.MB.SIMS[n];if(!sim||!sim.O)continue;c
   read:(phi,g,sm,P)=>{const k=(P&&P.k)||2;return`ring ${['inner','middle','outer'][k-1]} · pinion ${(sim.Rk[k-1]/sim.rp).toFixed(2)} × wheel`;},drive:'Turn the wheel by its knob; slide the pinion to another ring to change speed.'});}
 
 /* 216 slow forward, quick return */
-{const sim=window.MB.SIMS[216],O=sim.O,G=sim.geo(),P=[O[0]+sim.R1+sim.rp,O[1]],Rd=sim.R2+22;
+{const sim=window.MB.OLD[216],O=sim.O,G=sim.geo(),P=[O[0]+sim.R1+sim.rp,O[1]],Rd=sim.R2+22;
  PK.def(216,{S:0.3,summary:'The driving wheel carries an outside part-gear over 216° and a ring of inside teeth over the remaining 144°. The pinion between them is driven backward slowly by the outside teeth, then forward quickly by the inside teeth: slow forward, quick return, 2.4 pinion turns each way.',
   parts:[{id:'d',name:'Driving disk',role:'driver',layer:0,shape:S=>S.disk(Rd,[[0,0]],120)},{id:'e',name:'Outside part-gear (glue to the disk)',role:'driver',layer:1,shape:pxPoly(G.ext),bosses:[[-50,0,14,3.5]]},
    {id:'i',name:'Inside part-ring (glue to the disk)',role:'driver',layer:1,shape:{o:G.int,h:[]}},{id:'p',name:`Pinion, ${sim.Zp} teeth`,role:'driven',layer:1,shape:S=>({o:S.gearOutline(sim.rp,sim.Zp),h:[S.hole(0,0,(PK.PINR+0.05)/0.3)]})},
@@ -91,7 +91,7 @@ for(const n of [191,414]){const sim=window.MB.SIMS[n];if(!sim||!sim.O)continue;c
   pose(g){return{d:[O[0],O[1],g.phi],e:[O[0],O[1],g.phi],i:[O[0],O[1],g.phi],p:[P[0],P[1],g.a],ax:[P[0],P[1],g.a],br:[0,0,0]};},drive:'Turn the disk by its knob and watch the pointer: slow one way, quick back.'});}
 
 /* 217, 218 wool-comb roller motion (display) */
-for(const n of [217,218]){const sim=window.MB.SIMS[n],H=[280,280],R=[540,280],Q=[410,180];
+for(const n of [217,218]){const sim=window.MB.OLD[n],H=[280,280],R=[540,280],Q=[410,180];
  PK.def(n,{S:0.3,summary:'Wool-combing roller motion (Brown 217–218): a heart cam drives a catch lever, and the catch works in the notches of the wheel F on the roller, turning it a third back, two thirds forward, then leaving it at rest while the next length of fibre is combed. A display model of the parts; Brown’s catch-lifting projection is not modelled.',
   parts:[{id:'c',name:'Heart cam',role:'driver',layer:0,shape:S=>S.polar(t=>60+50*Math.abs(Math.sin(t/2)),120),bosses:[[-30,0,14,3.5]]},
    {id:'l',name:'Catch lever with roller stud',role:'link',layer:1,shape:S=>S.lever([[0,0,14],[-63,48,9],[67,51,9]],[[0,0]])},
@@ -100,7 +100,7 @@ for(const n of [217,218]){const sim=window.MB.SIMS[n],H=[280,280],R=[540,280],Q=
   pose(g){const rr=60+50*Math.abs(Math.sin((-0.656-g.phi)/2));return{c:[H[0],H[1],g.phi],l:[Q[0],Q[1],-(rr-85)/80],w:[R[0],R[1],g.r]};},drive:'Turn the heart cam by its knob.'});}
 
 /* 219 off-centre crown wheel and a long pinion */
-{const sim=window.MB.SIMS[219],s=0.35,e=40*s,Rp=130*s,Rw=160*s,Zp=10,pitch=TAU*Rp/48,rp=Zp*pitch/TAU,z0=U.BT+3,zt=z0+4,hp=6,zc=zt+rp+1,x0=(90-10)*s,x1=(170+12)*s,Xw=e+Rw+8;
+{const sim=window.MB.OLD[219],s=0.35,e=40*s,Rp=130*s,Rw=160*s,Zp=10,pitch=TAU*Rp/48,rp=Zp*pitch/TAU,z0=U.BT+3,zt=z0+4,hp=6,zc=zt+rp+1,x0=(90-10)*s,x1=(170+12)*s,Xw=e+Rw+8;
  const wheel=K.merge(K.prism(K.circle(Rw,120,e,0),[K.circle(U.SHB,32)],0,4),...Array.from({length:48},(_,i)=>K.cyl(1.4,3.9,4+hp,16,e+Rp*Math.cos(i*TAU/48),Rp*Math.sin(i*TAU/48))),K.cyl(3,4,12,20,e-30,0));
  PK.defS(219,{summary:'A crown wheel (a ring of pins on its face) turning on an axis well off its centre, driving a long pinion that lies across it. The pins meet the pinion at a radius that swings in and out through each turn, so the pinion speeds up and slows down.',cam:{yaw:0.5,pitch:0.5},
   base:()=>[U.plate(-Rw+e-6,-Rw-6,Xw+30,Rw+6),K.cyl(4.6,U.BT,z0-0.2,28,0,0),K.cyl(U.SH*0.95,U.BT,zt+3,8,0,0),U.wall(Xw,0,'x',[[0,zc]],16,5,zc+8),U.wall(Xw+18,0,'x',[[0,zc]],16,5,zc+8)],
@@ -109,14 +109,14 @@ for(const n of [217,218]){const sim=window.MB.SIMS[n],H=[280,280],R=[540,280],Q=
   read:(phi,g)=>`contact radius ${g.r.toFixed(0)} · pinion ${(g.r/26).toFixed(2)} × wheel`,drive:'Turn the crown wheel by its knob.'});}
 
 /* 223 sectors on three planes */
-{const sim=window.MB.SIMS[223],A=sim.A,B=sim.B,G=sim.geo();
+{const sim=window.MB.OLD[223],A=sim.A,B=sim.B,G=sim.geo();
  PK.def(223,{S:0.3,summary:'Three toothed sectors, each a third of a circle, are stacked on the driving shaft at radii 50, 70 and 90; on the driven shaft three whole gears of 110, 90 and 70 lie in the same three planes. Each sector meshes for a third of a turn, so the driven speed steps through 0.45, 0.78 and 1.29 times the driver’s.',
   parts:[0,1,2].flatMap(k=>[{id:'s'+k,name:`Sector, radius ${sim.R1[k]} (glue the three together)`,role:'driver',layer:k,shape:pxPoly(hubArc(G.sec[k])),bosses:k===2?[[25,43,12,3]]:[]},{id:'g'+k,name:`Gear, ${G.Z2[k]} teeth (glue the three together)`,role:'driven',layer:k,shape:S=>S.gear(sim.R2[k],G.Z2[k])}]),
   ground:[[A[0],A[1],0,2],[B[0],B[1],0,2]],
   pose(g){const o={};for(let k=0;k<3;k++){o['s'+k]=[A[0],A[1],g.phi];o['g'+k]=[B[0],B[1],g.a2+G.ph[k]];}return o;},drive:'Turn the sectors by the knob: the driven gears change speed every third of a turn.'});}
 
 /* 224 expanding pulley */
-{const sim=window.MB.SIMS[224],A=[300,260],U0=0.8,Rb=100,cw=6.7;
+{const sim=window.MB.OLD[224],A=[300,260],U0=0.8,Rb=100,cw=6.7;
  const wedge=(()=>{const a0=0,a1=PI/3,pts=[],off=(a,r,s)=>{const d=[Math.cos(a),Math.sin(a)],nn=[-d[1]*s,d[0]*s];const t=Math.sqrt(Math.max(0,r*r-cw*cw));return[d[0]*t+nn[0]*cw,d[1]*t+nn[1]*cw];};
    pts.push(off(a0,26,1),off(a0,Rb-2,1));const b0=Math.atan2(pts[1][1],pts[1][0]),e1=off(a1,Rb-2,-1),b1=Math.atan2(e1[1],e1[0]);for(let i=1;i<12;i++){const t=b0+(b1-b0)*i/12;pts.push([(Rb-2)*Math.cos(t),(Rb-2)*Math.sin(t)]);}pts.push(e1,off(a1,26,-1));return pts;})();
  const slot=k=>{const c=[],w=(PK.PINR+0.35)/0.3;const fwd=[],bak=[];for(let i=0;i<=24;i++){const u=i/24*U0,r=25+45*u/U0,t=k*PI/3+u,d=[Math.cos(t),Math.sin(t)],dr=[45/U0*d[0]-r*d[1],45/U0*d[1]+r*d[0]],l=Math.hypot(...dr),nn=[-dr[1]/l,dr[0]/l];fwd.push([r*d[0]+nn[0]*w,r*d[1]+nn[1]*w]);bak.push([r*d[0]-nn[0]*w,r*d[1]-nn[1]*w]);}return[...fwd,...bak.reverse()];};
@@ -129,7 +129,7 @@ for(const n of [217,218]){const sim=window.MB.SIMS[n],H=[280,280],R=[540,280],Q=
   drive:'Turn the slotted plate against the hub: the six shoes move out or in together.'});}
 
 /* 227–229 chain and pocketed pulleys */
-for(const [n,style] of [[227,'alt'],[228,'alt'],[229,'flat']]){const sim=window.MB.SIMS[n];if(!sim)continue;const p=22,Np=8,R=p*Np/PI,D=14*p,A=[400-D/2,260],B=[400+D/2,260],Ltot=2*D+TAU*R,N=Math.round(Ltot/p),s=0.3;
+for(const [n,style] of [[227,'alt'],[228,'alt'],[229,'flat']]){const sim=window.MB.OLD[n];if(!sim)continue;const p=22,Np=8,R=p*Np/PI,D=14*p,A=[400-D/2,260],B=[400+D/2,260],Ltot=2*D+TAU*R,N=Math.round(Ltot/p),s=0.3;
  const at=sv=>{sv=((sv%Ltot)+Ltot)%Ltot;if(sv<D)return[A[0]+sv,A[1]-R];if(sv<D+PI*R){const t=-PI/2+(sv-D)/R;return[B[0]+R*Math.cos(t),B[1]+R*Math.sin(t)];}if(sv<2*D+PI*R)return[B[0]-(sv-D-PI*R),B[1]+R];const t=PI/2+(sv-2*D-PI*R)/R;return[A[0]+R*Math.cos(t),A[1]+R*Math.sin(t)];};
  const step=style==='alt'?2:1,pk=step*p/R,cB=-PI/2+(p/2-D)/R,cA=PI/2+(p/2-2*D-PI*R)/R;
  const link=K.prism(K.rrect(1.4*p*s,4.6,2.3,10,0,0),[K.rrect(1.4*p*s-3.2,1.4,0.7,8,0,0)],-0.8,0.8),zc=PK.TH/2;
@@ -143,7 +143,7 @@ for(const [n,style] of [[227,'alt'],[228,'alt'],[229,'flat']]){const sim=window.
   hardware:['Or use a short length of small chain of the same pitch.'],drive:'Turn the driving wheel by its knob.'});}
 
 /* 230 two connecting rods at right angles on one crank pin */
-{const sim=window.MB.SIMS[230],O=sim.O,r=sim.r;
+{const sim=window.MB.OLD[230],O=sim.O,r=sim.r;
  PK.def(230,{S:0.3,summary:'Two cylinders at right angles, one horizontal and one vertical, work one crank pin through two connecting rods. When one rod is on a dead centre the other is at its best leverage, so the crank never sticks and needs no flywheel.',
   parts:[{id:'c',name:'Crank disk',role:'driver',layer:0,shape:S=>S.disk(80),pins:[[r,0,2]]},{id:'rh',name:'Rod to the horizontal slide',role:'link',layer:1,shape:S=>S.bar(200,12)},{id:'rv',name:'Rod to the vertical slide',role:'link',layer:2,shape:S=>S.bar(200,12)},
    {id:'bh',name:'Horizontal crosshead',role:'driven',layer:0,shape:S=>S.rect(36,56,-12,0,[]),pins:[[0,0,1]]},{id:'bv',name:'Vertical crosshead',role:'driven',layer:0,shape:S=>S.rect(56,36,0,-12,[]),pins:[[0,0,2]]}],

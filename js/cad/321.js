@@ -19,14 +19,14 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
 
 
 /* 354 · Scotch yoke with a groove shaped for a uniform speed */
-{const sim=window.MB.SIMS[354],O=[260,270],r=80;const ctr=[];for(let i=0;i<240;i++){const t=i/240*TAU;ctr.push([r*Math.cos(t)-sim.u(t),r*Math.sin(t)]);}
+{const sim=window.MB.OLD[354],O=[260,270],r=80;const ctr=[];for(let i=0;i<240;i++){const t=i/240*TAU;ctr.push([r*Math.cos(t)-sim.u(t),r*Math.sin(t)]);}
  PK.def(354,{S:0.3,summary:'A Scotch yoke whose groove is shaped so that the yoke moves at the same speed all the way across and back, instead of slowing at the ends as a straight-slotted yoke does. The groove is the path of the crank pin seen from the moving yoke.',
   parts:[{id:'d',name:'Crank disk with pin',role:'driver',layer:0,shape:S=>S.disk(110),bosses:[[r,0,PK.TH+PK.GAP+PK.TH-1,2.4],[-80,0,8,3.5]]},{id:'y',name:'Yoke with shaped groove (groove down)',role:'driven',layer:1,mesh:K.xf(L.groovedPlate([[-70,120],[70,120],[70,14],[300,14],[300,-14],[70,-14],[70,-120],[-70,-120]],ctr.map(([x,y])=>[x,-y]),16,[]),K.M4.mul(K.M4.T(0,0,PK.TH),K.M4.Rx(PI)))}],
   ground:[[O[0],O[1],0,0]],fixed:[{shape:S=>S.rect(120,8,O[0]+440,O[1]-22),l1:1},{shape:S=>S.rect(120,8,O[0]+440,O[1]+22),l1:1}],
   pose(g){return{d:[O[0],O[1],g.phi],y:[O[0]+g.u,O[1],0]};},drive:'Turn the crank disk: the yoke moves at an even speed both ways.'});}
 
 /* 321 · Harrison's maintaining power */
-{const sim=window.MB.SIMS[321],RAT=sim.RAT,O=sim.O,{NG,rg0,RG,NB,rb0,RB,RW,ZW}=sim,d0=sim.d0,P=[O[0]+RW+28,O[1]],Dd=[172*Math.cos(-2.75),172*Math.sin(-2.75)],D=[O[0]+Dd[0],O[1]+Dd[1]],ck=[78*Math.cos(-0.9),78*Math.sin(-0.9)];
+{const sim=window.MB.OLD[321],RAT=sim.RAT,O=sim.O,{NG,rg0,RG,NB,rb0,RB,RW,ZW}=sim,d0=sim.d0,P=[O[0]+RW+28,O[1]],Dd=[172*Math.cos(-2.75),172*Math.sin(-2.75)],D=[O[0]+Dd[0],O[1]+Dd[1]],ck=[78*Math.cos(-0.9),78*Math.sin(-0.9)];
  const S0=0.35;PK._S(S0);const T=PK.TH;
  const going=()=>{const ring=PK.ext({o:RAT.pts(NG,rg0,RG,1),h:[K.circle(88,96)]},0,T),parts=[ring,PK.ext({o:K.circle(26,40),h:[Sh.hole(0,0)]},0,T)];
    for(let k=0;k<3;k++){const a=-0.9+k*TAU/3;parts.push(PK.ext({o:armPts([22*Math.cos(a),22*Math.sin(a)],[90*Math.cos(a),90*Math.sin(a)],7),h:[]},0,T));
@@ -51,7 +51,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   drive:'Let the weight drive the great wheel. To wind, turn the barrel drum backwards: the great wheel keeps turning while you do.'});}
 
 /* 322 · triangle parallel ruler: the lower triangle is printed on the base; slide the upper one along its long edge */
-{const sim=window.MB.SIMS[322],{X0,X1,Y0,Y1}=sim;
+{const sim=window.MB.OLD[322],{X0,X1,Y0,Y1}=sim;
  PK.def(322,{S:0.3,summary:'A parallel ruler made of two right-angled triangles laid long edge to long edge. Hold the lower one still and slide the upper one along it: its top edge moves to a new line but never turns, so you can rule a set of parallel lines.',
   parts:[{id:'u',name:'Upper triangle (the ruling edge is on top)',role:'driver',layer:0,shape:S=>({o:[[X0+2,Y0-6],[X0+2,Y1],[X1-6,Y1]],h:[]}),bosses:[[X0+60,Y1+50,6,4]]}],
   fixed:[{shape:S=>({o:[[X0+6,Y0],[X1,Y0],[X1,Y1+2]],h:[]}),l1:0}],plate:{x0:X0-20,y0:Y1-130,x1:X1+150,y1:Y0+20},
@@ -68,7 +68,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   read:(phi,g)=>`moved ${(g.y*S).toFixed(0)} mm`,drive:'Roll the rule across the paper: it moves square to its edge.'});}
 
 /* 324 · crossed-arm parallel ruler: pinned ends and pins in slots */
-{const sim=window.MB.SIMS[324],{L,xa,y0}=sim,sa=xa+L*Math.cos(0.78)-2,sb=xa+L*Math.cos(0.28)+2,H=34;
+{const sim=window.MB.OLD[324],{L,xa,y0}=sim,sa=xa+L*Math.cos(0.78)-2,sb=xa+L*Math.cos(0.28)+2,H=34;
  const rule=(slotY)=>S=>({o:[[150,-H/2],[670,-H/2],[670,H/2],[150,H/2]].map(([x,y])=>[x-xa,y]),h:[S.slotPts(sa-xa,0,sb-xa,0)]});
  PK.def(324,{S:0.3,summary:'Two rules joined by two equal arms crossed and pivoted at their middles. Each arm is pinned to one rule at one end and its other end slides in a slot in the other rule, so the upper rule rises straight up, square to the lower, as well as staying parallel.',
   parts:[{id:'lo',name:'Lower rule with slot',role:'frame',layer:0,shape:rule()},{id:'a1',name:'Arm pinned to the lower rule',role:'link',layer:1,shape:S=>S.bar(L,12,[0,L/2,L])},{id:'a2',name:'Arm pinned to the upper rule',role:'link',layer:2,shape:S=>S.bar(L,12,[0,L])},{id:'up',name:'Upper rule with slot (the ruling edge)',role:'driver',layer:3,shape:rule()}],
@@ -79,7 +79,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   drive:'Hold the lower rule and lift the upper: it rises straight up.'});}
 
 /* 325 · swing-arm parallel ruler (a parallelogram) */
-{const sim=window.MB.SIMS[325],y0=380,La=120;
+{const sim=window.MB.OLD[325],y0=380,La=120;
  PK.def(325,{S:0.3,summary:'The common parallel ruler: two rules joined by two equal swinging arms, making a parallelogram. However far it is opened, the upper rule stays parallel to the lower.',
   parts:[{id:'lo',name:'Lower rule',role:'frame',layer:0,shape:S=>S.rect(480,30,140,0,[[0,0],[280,0]])},{id:'ar',name:'Swinging arm',role:'link',qty:2,layer:1,shape:S=>S.bar(La,12)},{id:'up',name:'Upper rule',role:'driver',layer:2,shape:S=>S.rect(480,30,140,0,[[0,0],[280,0]])}],
   plate:{x0:130,y0:y0-La-50,x1:670,y1:y0+40},
@@ -87,7 +87,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   hardware:['Four short pins (2 mm × 14 mm, or filament) for the arm joints.'],drive:'Hold the lower rule and swing the upper one open.'});}
 
 /* 349 · jointed parallel ruler: two parallelograms one above the other */
-{const sim=window.MB.SIMS[349],l=sim.l,y0=430;
+{const sim=window.MB.OLD[349],l=sim.l,y0=430;
  PK.def(349,{S:0.3,summary:'A parallel ruler with jointed arms: each arm is two links with a joint in the middle, and a middle bar ties the two joints together. Each half is a parallelogram, so the rule opens twice as far as a plain one while every bar stays parallel.',
   parts:[{id:'lo',name:'Lower rule',role:'frame',layer:0,shape:S=>S.rect(500,30,140,0,[[0,0],[280,0]])},{id:'k1',name:'Lower link',role:'link',qty:2,layer:1,shape:S=>S.bar(l,11)},{id:'mb',name:'Middle bar',role:'link',layer:2,shape:S=>S.rect(360,12,140,0,[[0,0],[280,0]])},{id:'k2',name:'Upper link',role:'link',qty:2,layer:3,shape:S=>S.bar(l,11)},{id:'up',name:'Upper rule',role:'driver',layer:4,shape:S=>S.rect(500,30,140,0,[[0,0],[280,0]])}],
   plate:{x0:130,y0:y0-2*l-50,x1:690,y1:y0+40},
@@ -96,7 +96,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   hardware:['Eight short pins (2 mm × 14 mm, or filament) for the joints.'],drive:'Hold the lower rule and open the upper one: each half opens like a plain parallel ruler.'});}
 
 /* 328 · Cartwright's parallel motion: two equal gears with equal cranks */
-{const sim=window.MB.SIMS[328],A=[340,400],B=[460,400],r=sim.r,Lr=sim.L,w=sim.w;
+{const sim=window.MB.OLD[328],A=[340,400],B=[460,400],r=sim.r,Lr=sim.L,w=sim.w;
  PK.def(328,{S:0.3,summary:'Cartwright’s parallel motion: two equal gears mesh and turn opposite ways, each with an equal crank. Two equal rods join the cranks to the ends of the cross-head, so the pulls are always mirror images and the cross-head (and piston rod) moves exactly straight.',
   parts:[{id:'ga',name:'Left gear with crank pin',role:'driver',layer:0,shape:S=>S.gear(60,24),pins:[[r,0,2]]},{id:'gb',name:'Right gear with crank pin',role:'driven',layer:0,shape:S=>S.gear(60,24),pins:[[r,0,2]]},
    {id:'rd',name:'Connecting rod',role:'link',qty:2,layer:2,shape:S=>S.bar(Lr,12)},
@@ -106,7 +106,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   drive:'Turn either gear: the piston rod slides straight up and down between its guides without needing them.'});}
 
 /* 329 · Tusi couple: a gear rolls inside a ring of twice its size */
-{const sim=window.MB.SIMS[329],O=sim.O,mv=(sh)=>({o:sh.o.map(([x,y])=>[x+O[0],y+O[1]]),h:(sh.h||[]).map(h=>h.map(([x,y])=>[x+O[0],y+O[1]]))});
+{const sim=window.MB.OLD[329],O=sim.O,mv=(sh)=>({o:sh.o.map(([x,y])=>[x+O[0],y+O[1]]),h:(sh.h||[]).map(h=>h.map(([x,y])=>[x+O[0],y+O[1]]))});
  PK.def(329,{S:0.25,summary:'A gear rolling inside a fixed internal gear of twice its pitch diameter (the Tusi couple, also used by James White). Every point on the small gear’s pitch circle moves in an exact straight line across a diameter of the ring, so a pin on it drives the slide back and forth with no guide links at all.',
   parts:[{id:'a',name:'Carrier arm (under the gear)',role:'link',layer:0,shape:S=>S.bar(75,14),bosses:[[75,0,PK.TH+PK.GAP+PK.TH-0.6,PK.PINR]]},
    {id:'p',name:'Rolling gear with tracing pin',role:'driver',layer:1,shape:S=>S.gear(75,30),bosses:[[75,0,PK.TH+PK.GAP+PK.TH-0.6,PK.PINR]]},
@@ -127,7 +127,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   pose(g){return{b:[F[0],F[1],g.a],r:[x0,F[1]-R*g.a,0]};},drive:'Push the piston up and down: the beam rocks on its centre.'});}
 
 /* 335 · Watt's linkage: two radius bars and a link; the middle of the link moves on a nearly straight line */
-{const sim=window.MB.SIMS[335],A=sim.A,D=sim.D,l=sim.l,c=sim.c;
+{const sim=window.MB.OLD[335],A=sim.A,D=sim.D,l=sim.l,c=sim.c;
  PK.def(335,{S:0.3,summary:'Watt’s parallel motion in its simplest form: two equal radius bars swinging in opposite directions joined by a short link. As the bars swing, the middle point of the link travels on a long, very nearly straight line (a flattened figure of eight), which Watt used to guide the piston rod of his beam engines.',
   parts:[{id:'r1',name:'Radius bar',role:'driver',layer:0,shape:S=>S.bar(l,14),pins:[[l,0,1]]},{id:'r2',name:'Radius bar',role:'link',layer:0,shape:S=>S.bar(l,14),pins:[[l,0,1]]},{id:'k',name:'Link with tracing point',role:'driven',layer:1,shape:S=>({o:K.hull([...K.circle(14,24),...K.circle(14,24,c,0)]),h:[S.hole(0,0),S.hole(c,0),S.circle(4,16,c/2,0)]})}],
   ground:[[A[0],A[1],0,0],[D[0],D[1],0,0]],
@@ -135,7 +135,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   drive:'Swing one radius bar and push a pencil through the hole in the middle of the link: it draws a nearly straight line.'});}
 
 /* 340 · beam on a rocking pillar with a radius bar */
-{const sim=window.MB.SIMS[340],G=sim.G,a=sim.a,Rf=sim.Rf,q0=sim.geo(0),Lr=Math.hypot(q0.Cc[0]-Rf[0],q0.Cc[1]-Rf[1]);
+{const sim=window.MB.OLD[340],G=sim.G,a=sim.a,Rf=sim.Rf,q0=sim.geo(0),Lr=Math.hypot(q0.Cc[0]-Rf[0],q0.Cc[1]-Rf[1]);
  PK.def(340,{S:0.3,summary:'A beam carried on a rocking pillar. The pillar rocks on its foot and holds the middle of the beam; a radius bar holds one end of the beam nearly on the level of the foot, and so the other end, where the piston rod is jointed, moves almost straight up and down over the foot (Scott Russell’s straight-line motion, with a radius bar for the slide).',
   parts:[{id:'pl',name:'Rocking pillar',role:'link',layer:0,shape:S=>S.bar(a,16),pins:[[a,0,1]]},{id:'rb',name:'Radius bar',role:'link',layer:0,shape:S=>S.bar(Lr,12),pins:[[Lr,0,1]]},
    {id:'bm',name:'Beam',role:'link',layer:1,shape:S=>S.bar(2*a,16,[0,a,2*a]),pins:[[0,0,2]]},{id:'pr',name:'Piston rod',role:'driver',layer:2,shape:S=>({o:K.hull([...K.circle(12,24),...K.circle(7,24,0,-170)]),h:[S.hole(0,0)]})}],
@@ -144,7 +144,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   drive:'Push the piston rod up and down between its guides: the pillar rocks and the radius bar swings.'});}
 
 /* 341 · grasshopper beam engine */
-{const sim=window.MB.SIMS[341],G=sim.G,O=sim.O,R0=PK.runner(341),g0=R0.at(0),hm=Math.hypot(g0.M[0]-g0.H[0],g0.M[1]-g0.H[1]),he=Math.hypot(g0.E[0]-g0.H[0],g0.E[1]-g0.H[1]);
+{const sim=window.MB.OLD[341],G=sim.G,O=sim.O,R0=PK.runner(341),g0=R0.at(0),hm=Math.hypot(g0.M[0]-g0.H[0],g0.M[1]-g0.H[1]),he=Math.hypot(g0.E[0]-g0.H[0],g0.E[1]-g0.H[1]);
  PK.def(341,{S:0.3,up:true,summary:'The grasshopper beam engine: instead of resting on a tall central pillar, the beam is pinned at one end to a short rocking link. The piston rod works the beam near that end, and the far end drives the crank through a connecting rod, so the whole engine is low and compact.',
   parts:[{id:'rl',name:'Rocking link',role:'link',layer:0,shape:S=>S.bar(120,14),pins:[[120,0,1]]},
    {id:'pr',name:'Cross-head and piston rod',role:'driver',layer:0,shape:S=>({o:[[-20,-16],[20,-16],[20,16],[8,16],[8,170],[-8,170],[-8,16],[-20,16]],h:[]}),pins:[[0,0,1]]},
@@ -171,7 +171,7 @@ L.govModel(357,'A gyroscopic governor: a spinning wheel on the governor arm tilt
   drive:'Pull the piston down: the beam rocks and lifts the pump rod; let go and the pump rod’s weight draws the piston up.'});}
 
 /* 344 (and 171) · oscillating engine: the cylinder rocks on trunnions */
-for(const n of [344,171]){const sim=window.MB.SIMS[n];if(!sim||!sim.T)continue;const T=sim.T,O=sim.O,r=sim.r,TH=PK.TH,G=PK.GAP;
+for(const n of [344,171]){const sim=window.MB.OLD[n];if(!sim||!sim.T)continue;const T=sim.T,O=sim.O,r=sim.r,TH=PK.TH,G=PK.GAP;
  const cyl=()=>K.merge(PK.ext({o:[[-90,-44],[160,-44],[160,44],[-90,44]],h:[Sh.hole(0,0)]},0,TH),PK.ext({o:[[-90,-44],[160,-44],[160,-34],[-90,-34]],h:[]},TH+G,2*TH+G),PK.ext({o:[[-90,34],[160,34],[160,44],[-90,44]],h:[]},TH+G,2*TH+G),PK.ext({o:[[-90,-34],[-80,-34],[-80,34],[-90,34]],h:[]},TH+G,2*TH+G),PK.ext({o:[[-90,-44],[160,-44],[160,44],[-90,44]],h:[Sh.hole(0,0)]},TH,TH+G));
  PK.def(n,{S:0.3,summary:'An oscillating engine: the cylinder is hung on trunnions at its middle and rocks as the piston rod, jointed straight to the crank, follows the crank pin round. No connecting rod or cross-head is needed, and the rocking itself can open and close the steam ports.',
   parts:[{id:'fw',name:'Flywheel with crank pin',role:'driven',layer:0,shape:S=>({o:K.circle(120,96),h:[S.hole(0,0),...[0,1,2,3,4].map(k=>K.circle(30,32,80*Math.cos(k*TAU/5+0.6),80*Math.sin(k*TAU/5+0.6)))]}),pins:[[r,0,2]]},
@@ -182,7 +182,7 @@ for(const n of [344,171]){const sim=window.MB.SIMS[n];if(!sim||!sim.T)continue;c
   drive:'Turn the flywheel: the cylinder rocks on its trunnion while the piston slides in and out.'});}
 
 /* 345 · pendulum engine: the cylinder swings from trunnions at its top */
-{const sim=window.MB.SIMS[345],T=sim.T,O=sim.O,r=sim.r,TH=PK.TH;
+{const sim=window.MB.OLD[345],T=sim.T,O=sim.O,r=sim.r,TH=PK.TH;
  const cyl=()=>K.merge(PK.ext({o:[[-44,-12],[44,-12],[44,10],[-44,10]],h:[Sh.hole(0,0)]},0,TH),PK.ext({o:[[-44,10],[-34,10],[-34,232],[-44,232]],h:[]},0,TH),PK.ext({o:[[34,10],[44,10],[44,232],[34,232]],h:[]},0,TH));
  PK.def(345,{S:0.3,up:true,summary:'The pendulum engine: the cylinder hangs from trunnions at its top and swings like a pendulum as its piston rod, jointed straight to the crank, follows the crank pin round.',
   parts:[{id:'fw',name:'Flywheel with crank pin',role:'driven',layer:0,shape:S=>({o:K.circle(110,96),h:[S.hole(0,0),...[0,1,2,3,4].map(k=>K.circle(26,32,72*Math.cos(k*TAU/5+0.6),72*Math.sin(k*TAU/5+0.6)))]}),pins:[[r,0,1]]},
@@ -204,7 +204,7 @@ for(const n of [344,171]){const sim=window.MB.SIMS[n];if(!sim||!sim.T)continue;c
   drive:'Push the piston rod in and out: both cranks turn together.'});}
 
 /* 347 · disk engine: the disk nods round in its spherical chamber and its spindle turns the crank */
-{const sim=window.MB.SIMS[347],S=0.25,R=sim.R*S,t=sim.t,Ls=sim.Ls*S,zc=U.BT+R*Math.tan(t)+8,zk=zc+Ls*Math.cos(t),rk=Ls*Math.sin(t);
+{const sim=window.MB.OLD[347],S=0.25,R=sim.R*S,t=sim.t,Ls=sim.Ls*S,zc=U.BT+R*Math.tan(t)+8,zk=zc+Ls*Math.cos(t),rk=Ls*Math.sin(t);
  PK.defS(347,{summary:'Bishop’s disk engine, with the top half of the chamber left off so you can see inside. The disk piston sits on a ball at the centre of a chamber whose floor and roof are shallow cones; a fixed partition passes through a slot in the disk, so it cannot spin. Steam admitted on one side of the partition makes the disk nod round, and its spindle, sweeping a cone, turns the crank on the upright shaft once per nod.',cam:{yaw:0.7,pitch:0.42},
   base:()=>[U.plate(-R-12,-R-12,R+12,R+12),K.lathe([[0.01,U.BT],[R+5,U.BT],[R+5,zc],[R+0.6,zc],[(R+0.6)*Math.cos(t),zc-(R+0.6)*Math.sin(t)],[9,zc-9*Math.tan(t)-0.6],[6.5,zc-7],[0.01,zc-7]],64),
     K.box(R-12,1.6,zc-R*Math.tan(t)*0.6,zc+0.5,(R+12)/2+3,0),K.box(6,6,U.BT,zk+12,-R-6,0),K.box(6,6,U.BT,zk+12,R+6,0),K.box(2*R+18,8,zk+12,zk+16,0,0)],
@@ -214,7 +214,7 @@ for(const n of [344,171]){const sim=window.MB.SIMS[n];if(!sim||!sim.T)continue;c
   read:(phi)=>`crank ${(phi/TAU).toFixed(2)} turns`,drive:'Turn the pulley: the disk nods round on its ball without spinning (or rock the disk and the crank turns).'});}
 
 /* 348 · disk with a four-lobed groove (two crossed slots); printed groove-side down and carried on a ledge */
-{const sim=window.MB.SIMS[348],O=sim.O,a=sim.a,w=9.5,TH=PK.TH,G=PK.GAP;
+{const sim=window.MB.OLD[348],O=sim.O,a=sim.a,w=9.5,TH=PK.TH,G=PK.GAP;
  const curve=[];for(let i=0;i<720;i++){const th=i/720*TAU,r=a*Math.cos(2*th);curve.push([r*Math.cos(th),r*Math.sin(th)]);}
  const dist=(x,y)=>{let m=1e9;for(const p of curve){const d=(p[0]-x)**2+(p[1]-y)**2;if(d<m)m=d;}return Math.sqrt(m);};
  const inRose=(x,y)=>{const r=Math.hypot(x,y),t=Math.atan2(y,x);return r<=a*Math.abs(Math.cos(2*t));};
@@ -240,7 +240,7 @@ for(const n of [344,171]){const sim=window.MB.SIMS[n];if(!sim||!sim.T)continue;c
   pose(g){return{p:[P[0],P[1],g.al],r:[X,P[1]-g.y,0]};},drive:'Turn the pinion by its knob: the stamp is lifted, then drops.'});}
 
 /* 353 · belly-helve hammer */
-{const sim=window.MB.SIMS[353],F=sim.F,W=sim.W,Lh=sim.Lh,Lt=sim.Lt,rw=sim.rw;
+{const sim=window.MB.OLD[353],F=sim.F,W=sim.W,Lh=sim.Lh,Lt=sim.Lt,rw=sim.rw;
  PK.def(353,{S:0.3,up:true,summary:'A tilt hammer whose helve is a lever of the first order: the wipers on the cam wheel press the tail down behind the pivot, raising the heavy head; when a wiper slips off the end of the tail, the head falls on the anvil. Three blows for each turn of the cam wheel.',
   parts:[{id:'h',name:'Helve with hammer head',role:'driven',layer:0,mesh:K.merge(PK.ext({o:[[-Lh,-10],[Lt,-10],[Lt,10],[-Lh,10]],h:[Sh.hole(0,0)]},0,PK.TH),PK.ext({o:[[-Lh-30,-24],[-Lh+26,-24],[-Lh+26,30],[-Lh-30,30]],h:[]},0,PK.TH))},
    {id:'w',name:'Cam wheel with three wipers',role:'driver',layer:0,mesh:K.merge(PK.ext({o:K.circle(30,40),h:[Sh.hole(0,0)]},0,PK.TH),...[0,1,2].map(k=>{const t=k*TAU/3;return PK.ext({o:armPts([20*Math.cos(t),20*Math.sin(t)],[rw*Math.cos(t),rw*Math.sin(t)],6),h:[]},0,PK.TH);}),PK.ext({o:K.circle(6,20,0,22),h:[]},PK.TH,PK.TH+8))}],
@@ -270,7 +270,7 @@ for(const n of [344,171]){const sim=window.MB.SIMS[n];if(!sim||!sim.T)continue;c
   read:(phi)=>'the rotor axle stays upright',drive:'Spin the rotor, then tilt and turn the stand: the rotor’s axle keeps pointing the same way.'});}
 
 /* 358 · fusee drawing a carriage along: the cord climbs from the small end to the large */
-{const sim=window.MB.SIMS[358],S=0.3,{x0,x1,r0,r1}=sim,Th=sim.turns*TAU,hz=U.BT+18,X=x=>(x-400)*S,xs=th=>X(x0+(x1-x0)*th/Th),rs=th=>(r0+(r1-r0)*th/Th)*S;
+{const sim=window.MB.OLD[358],S=0.3,{x0,x1,r0,r1}=sim,Th=sim.turns*TAU,hz=U.BT+18,X=x=>(x-400)*S,xs=th=>X(x0+(x1-x0)*th/Th),rs=th=>(r0+(r1-r0)*th/Th)*S;
  const fusee=()=>{const prof=[[U.SHB,0]];const n=Math.round(sim.turns*12);for(let i=0;i<=n;i++){const th=i/n*Th,z=xs(th)-xs(0),r=rs(th);prof.push([r+(i%2?0:0.9),z]);}prof.push([U.SHB,xs(Th)-xs(0)]);return K.merge(K.lathe(prof,48),K.lathe([[U.SHB,-2],[rs(0)+3,-2],[rs(0)+3,0],[U.SHB,0]],32),K.lathe([[U.SHB,xs(Th)-xs(0)],[rs(Th)+2,xs(Th)-xs(0)],[rs(Th)+2,xs(Th)-xs(0)+2],[U.SHB,xs(Th)-xs(0)+2]],48));};
  PK.defS(358,{summary:'A fusee draws a carriage along its rails by a cord. The fusee turns steadily, but the cord winds on from the small end towards the large, so each turn takes in more cord than the last and the carriage moves faster and faster; a spring returns it when the fusee is turned back. Change the fusee’s shape and you change how the traverse speeds up.',cam:{yaw:0.4,pitch:0.5},
   base:()=>[U.plate(X(x0)-26,-22,X(760)+8,22),U.wall(X(x0)-8,0,'x',[[0,hz-U.BT+0.0,U.SHB]].map(h=>[0,hz,U.SHB]),14,4),U.wall(X(x1)+8,0,'x',[[0,hz,U.SHB]],14,4),K.box(X(760)-X(300),3,U.BT,U.BT+3,(X(300)+X(760))/2,-8),K.box(X(760)-X(300),3,U.BT,U.BT+3,(X(300)+X(760))/2,8),K.box(4,18,U.BT,U.BT+22,X(760)+4,0)],
@@ -293,7 +293,7 @@ for(const n of [344,171]){const sim=window.MB.SIMS[n];if(!sim||!sim.T)continue;c
   read:(phi,g)=>`spindle ${g.spin.toFixed(2)} turns`,drive:'Twist the spindle to wind the cords, then press the bar down and let it rise, again and again.'});}
 
 /* 360 · rocking beam, drum, pawl and ratchet driving a flywheel shaft */
-{const sim=window.MB.SIMS[360],RAT=window.MB.SIMS[321].RAT,F=sim.F,Lb=sim.Lb,S0=sim.S,rd=sim.rd,{N,r0,R}=sim,TH=PK.TH,G=PK.GAP;PK._S(0.3);
+{const sim=window.MB.OLD[360],RAT=window.MB.OLD[321].RAT,F=sim.F,Lb=sim.Lb,S0=sim.S,rd=sim.rd,{N,r0,R}=sim,TH=PK.TH,G=PK.GAP;PK._S(0.3);
  const pawl=()=>{const b=RAT.pawl(N,r0,R,-1,0,[92,0],48,-3.1,-1.8),tip=[48*Math.cos(b),48*Math.sin(b)];return{o:K.hull([...K.circle(11,24),...K.circle(4,16,tip[0],tip[1])]),h:[Sh.hole(0,0)]};};
  PK.def(360,{S:0.3,up:true,summary:'A rocking beam turns a flywheel shaft one way. A cord from the beam is wound on a drum that turns loose on the shaft and carries a pawl; the pawl engages a ratchet fixed to the shaft. As the beam end rises it pulls the drum round and the pawl drives the shaft; on the return a weight turns the drum back while the pawl clicks over the teeth and the flywheel keeps the shaft going.',
   parts:[{id:'fw',name:'Flywheel with hub',role:'driven',layer:0,t:2,mesh:K.merge(PK.ext({o:K.circle(150,120),h:[Sh.hole(0,0),...[0,1,2,3,4,5].map(k=>K.circle(48,40,95*Math.cos(k*PI/3+PI/6),95*Math.sin(k*PI/3+PI/6)))]},0,TH),PK.ext({o:K.circle(15,32),h:[Sh.hole(0,0)]},TH,2*TH+G))},
