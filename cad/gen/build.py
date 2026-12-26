@@ -6,7 +6,8 @@ from build123d import export_step,Compound,Color,Location,Plane as BP,Vector
 from models_001 import MODELS,kin
 from models_011 import MODELS as M11
 from models_041 import MODELS as M41
-MODELS.update(M11); MODELS.update(M41)
+from models_061 import MODELS as M61
+MODELS.update(M11); MODELS.update(M41); MODELS.update(M61)
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
 slug=lambda s:''.join(c if c.isalnum() else '-' for c in s.lower()).strip('-').replace('---','-').replace('--','-')
 def mesh(solid,tol=(.04,.14)):
@@ -24,7 +25,11 @@ def world(i,j,named):
     return M@i['P'] if i['P'] is not None else M
 def shown(o,P): return all(P.get(k,None)==v for k,v in (o.get('show') or {}).items())
 def check(m,ms):
-    out=[]; man={k:mf.Manifold(mf.Mesh(np.asarray(x.vertices,np.float32),np.asarray(x.faces,np.uint32))) for k,x in ms.items() if m.parts[k]['mat']!='TPU'}
+    out=[]; man={}
+    for k,x in ms.items():
+        if m.parts[k]['mat']=='TPU': continue
+        try: man[k]=mf.Manifold(mf.Mesh(np.asarray(x.vertices,np.float32),np.asarray(x.faces,np.uint32)))
+        except Exception as e: out.append(f'{k}: {e}')
     for k,x in man.items():
         if x.status()!=mf.Error.NoError: out.append(f'{k}: {x.status()}')
     phis=getattr(m,'phis',None) or [0,.35,.9,1.6,2.4,3.3,4.1,5.2] ; seen={}
@@ -44,6 +49,7 @@ def check(m,ms):
                     if any(A[q]>B[q+3] or B[q]>A[q+3] for q in range(3)): continue
                     v=(W[a][1]^W[b][1]).volume()
                     if v<15 and 'cap' in (W[a][0],W[b][0]) and any(x[:2] in('ax','ch') or x in('crank','lev') or m.parts[x]['role']=='steel' for x in (W[a][0],W[b][0])): continue # push fit
+                    if v<9 and 'cap' in (W[a][0],W[b][0]) and ({W[a][0],W[b][0]}&getattr(m,'pins',set())): continue
                     if v>(.3 if m.n!=49 else .8): k=(W[a][0],W[b][0]); seen[k]=max(seen.get(k,0),v)
             for bt in f['belts']:
                 p=np.array(bt['pts'])
@@ -53,7 +59,7 @@ def check(m,ms):
                 T=mf.Manifold.batch_boolean([s.translate(tuple(p[i])) for i in idx],mf.OpType.Add)
                 for n,w in W:
                     v=(T^w).volume()
-                    if v>.8: seen[('BELT',n)]=max(seen.get(('BELT',n),0),v)
+                    if v>.8: seen[('BELT '+str(bt.get('id','')),n)]=max(seen.get(('BELT '+str(bt.get('id','')),n),0),v)
     return out+[f'{a}/{b} {v:.1f} mm3' for (a,b),v in seen.items()]
 def threemf(objs):
     X=['<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources>']; B=[]

@@ -1,7 +1,7 @@
 import re
 kit=open('src/kit_existing.js').read()
 import glob
-new=open('src/sims_new.js').read()+'\n'+open('src/sims_b2.js').read()+''.join('\n'+open(f).read() for f in sorted(glob.glob('src/sims_[cd]*.js')))
+new=open('src/sims_new.js').read()+'\n'+open('src/sims_b2.js').read()+''.join('\n'+(lambda t:'{\n'+t+'\n}' if 'dz0' in f and f[-4]>'6' or 'dz1' in f else t)(open(f).read()) for f in sorted(glob.glob('src/sims_[cd]*.js')))
 js="""(function(){
 const TAU=Math.PI*2,PI=Math.PI,W=800,H=520;const mod=(a,n)=>((a%n)+n)%n;
 const C={};let ctx=null;let DIR=1;function speedSign(){return DIR;}
