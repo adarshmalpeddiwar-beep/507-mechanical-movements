@@ -40,7 +40,7 @@ if __name__=='__main__':
         if F.get('plate'):
             p=F['plate']; g=pl(p); fixed.append(('frame',-8,0,g)); 
             for x in F.get('axles',[]):
-                if x.get('b'): fixed.append(('boss',0,x['b'],Point(x['x'],x['z']).buffer(x.get('br',8))))
+                if x.get('b'): fixed.append(('boss',0,x['b'],Point(x['x'],x['z']).buffer(x.get('br',8)).difference(Point(x['x'],x['z']).buffer(4.25 if x.get('noax') else .01))))
                 if x.get('rev'): fixed.append(('axle',0,x['rev'],Point(x['x'],x['z']).buffer(3.95))); fixed.append(('head',x['rev']-4,x['rev'],Point(x['x'],x['z']).buffer(7.2))); continue
                 if not x.get('noax'): fixed.append(('axle',0,x['top']+7,Point(x['x'],x['z']).buffer(3.95))); fixed.append(('axcap',x['top'],x['top']+7,Point(x['x'],x['z']).buffer(7.2))) if not x.get('nocap') and not(F.get('crank') and F['crank']['x']==x['x'] and F['crank']['z']==x['z']) else 0
             for q in p.get('add',[]): fixed.append(('add',q['z'][0]-8,q['z'][1]-8,shp(q)))

@@ -17,7 +17,7 @@ const FX=KIN.fx={
   /* part of a toothed outline between two angles, in its own order */
   arc:(pts,a0,a1)=>{const n=pts.length,A=pts.map(p=>mod(Math.atan2(p[1],p[0])-a0,TAU)),w=a1-a0;let k=0;for(let i=0;i<n;i++)if(A[i]<=w+1e-9&&A[(i+n-1)%n]>w+1e-9&&A[i]<w/2){k=i;break;}const o=[];for(let i=0;i<n;i++){const j=(k+i)%n;if(A[j]<=w+1e-9)o.push(pts[j]);}return o;},
   /* cutting shape for a ring with inside teeth */
-  ring:(Z,m)=>{const R=Z*m/2,p=[];for(let i=0;i<Z;i++)for(const [r,w] of [[R-m,-.335],[R+1.25*m,-.195],[R+1.25*m,.195],[R-m,.335]])p.push([r*Math.cos((i+w)*TAU/Z),r*Math.sin((i+w)*TAU/Z)]);return p;},
+  ring:(Z,m)=>{const R=Z*m/2,p=[];for(let i=0;i<Z;i++)for(const [r,w] of [[R-m,-.35],[R+1.25*m,-.21],[R+1.25*m,.21],[R-m,.35]])p.push([r*Math.cos((i+w)*TAU/Z),r*Math.sin((i+w)*TAU/Z)]);return p;},
   /* do two outlines touch? A moved by (ax,az) and turned by aa, against B in its own frame */
   clash:(A,B,x,z,a,gap=.04)=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of B){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1]);}const c=Math.cos(a),s=Math.sin(a);let R=0;const Q=[];for(const p of A){const q=[x+p[0]*c-p[1]*s,z+p[0]*s+p[1]*c];R=Math.max(R,Math.hypot(...p));if(q[0]>x0-.2&&q[0]<x1+.2&&q[1]>z0-.2&&q[1]<z1+.2&&KIN.sd(q,B)<gap)return true;}for(const p of B){const u=p[0]-x,v=p[1]-z;if(u*u+v*v<R*R&&KIN.sd([u*c+v*s,-u*s+v*c],A)<gap)return true;}return false;},
   /* nearest free value to s, searched both ways; null when jammed */

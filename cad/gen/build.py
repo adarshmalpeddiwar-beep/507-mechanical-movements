@@ -14,13 +14,14 @@ def mesh(solid,tol=(.04,.14)):
     v,f=solid.tessellate(*tol); m=trimesh.Trimesh(np.array([tuple(p) for p in v]),np.array(f),process=False); m.merge_vertices(digits_vertex=5); m.update_faces(m.nondegenerate_faces()); m.remove_unreferenced_vertices(); return m
 def rz(a): c,s=np.cos(a),np.sin(a); return np.array([[c,-s,0,0],[s,c,0,0],[0,0,1,0],[0,0,0,1.]])
 def world(i,j,named):
-    M=i['M']; 
-    if i['parent']: M=named[i['parent']]@M
+    M=i['M']; Pn=named[i['parent']] if i['parent'] else None
+    if Pn is not None and not i.get('sl'): M=Pn@M; Pn=None
     if i['tx'] is not None: M=M.copy(); M[:3,3]+=np.array(i['tx'])*j[i['j']]
     elif i['j']: M=M@rz(i['sg']*j[i['j']])
     if i.get('sl'):
         M=M.copy(); q=i['sl']
         for a in range(0,len(q),4): M[:3,3]+=np.array(q[a+1:a+4],float)*j[q[a]]
+    if Pn is not None: M=Pn@M
     if i['name']: named[i['name']]=M
     return M@i['P'] if i['P'] is not None else M
 def shown(o,P): return all(P.get(k,None)==v for k,v in (o.get('show') or {}).items())
@@ -102,7 +103,7 @@ def run(n):
         if max(x.extents[:2])>214: rep.append(k+' too large for the bed')
     rep+=check(m,ms)
     qty={k:0 for k in m.parts}
-    for i in m.inst: qty[i['part']]+=1
+    for i in m.inst: qty[i['part']]+=0 if (i.get('show') or {}).get('never') else 1
     for k,p in m.parts.items():
         if p.get('hidden') : qty[k]=1
         p['qty']=max(1,qty[k]); p['file']=f"{n:03d}-{slug(p['name'])}"

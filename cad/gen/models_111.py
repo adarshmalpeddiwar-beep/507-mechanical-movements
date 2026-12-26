@@ -34,3 +34,38 @@ def m129():
     m.hw=[f"About 750 mm of 3 mm cord."]; m.phis=[0,1.1,2.4,4,6,8,10,12.5,15,17.5]
     m.steps=['Build the block: pulley on the middle pin of the back cheek, load on the lower pin, then press on the front cheek.','Slide the barrel on its shaft with a collar at each end, set the shaft in both side plates and press the plates into the base. Add crank and collars.','Knot the cord in the hole of the large barrel and wind on a turn and a half, coming off at the front. Lead it under the pulley and up to the small barrel, wind on four turns and a half from the back, and knot it.','Turn the crank: the rope winds on to the large barrel and off the small one, and the load rises 22 mm a turn.']; return m
 MODELS[129]=m129
+fl(131,133,134,135,137,138,139,140)
+def m132():
+    G=kin(132)['G']; Lb,r,zt,za,R,Y,tp=[G[q] for q in('Lb','r','zt','za','R','Y','tp')]; m=Model(132,'Press with slanted bars'); zmin=zt-Lb+2-tp # foot of the platen at its lowest
+    m.part('base','Base with bed',base(-54,54,-40,54,[('y',-46,46,Y,T)],'507 · No. 132')+soft(cyl(24,zmin-1.5-5,5),.6)); m.put('base',I); wall(m,hull2([(-38,za+12,8),(38,za+12,8),(-40,8,6),(40,8,6)]),Y,[(-30,za,8,8),(30,za,8,8)],(-46,46),[Pos(0,(zmin+zt+4)/2-6)*RectangleRounded(12.6,zt-zmin+4,2)])
+    ta=box(-46,46,-14,Y,0,8)+box(-38,-22,Y-.5,Y+T,0,8)+box(22,38,Y-.5,Y+T,0,8)-cyl(HOLE/2,20,-1)
+    for s in(-1,1): ta-=box(s*37-2,s*37+2,-5.2,5.2,-1,20); ta+=Pos(s*37,0,5.5)*(Rot(90,0,0)*Cylinder(1.6,11))
+    m.part('ta','Top arm',ta,note='its tabs fit the back plate; the springs hook on the two small bars'); m.put('ta',UP(0,0,za)); so=lambda z,s=1:[Pos(s*r,0,z)*Sphere(4.75),Pos(-s*r,0,z)*Sphere(4.75)]
+    hd=za-.4-(zt-2); td=soft(cyl(R,hd),.6)-hexa(12.3,hd-3,3); td=flip(td,hd); 
+    for q in so(hd-2): td-=q
+    td=td-Pos(0,0,-1)*hexa(12.3,hd-2); m.part('td','Top disk',td,'driver',note='sockets up when printed; they face down in the press'); add(m,'td',UP(0,0,zt-2),'a',FL(hd))
+    s=hexa(12,hd-3.4)+cyl(3.95,.4+8+.5+8+7.5,hd-3.41); s-=box(-9,9,-9,-3.2,hd-3.4+9,99); m.part('sf','Shaft of the top disk',s,'steel',note='glue its six-sided foot in the top disk'); add(m,'sf',UP(0,0,zt-2+3),'a')
+    lv=Rot(0,0,degrees(-1.9))*(extrude(hull2([(0,0,9),(60,0,5.5)]),8)+cyl(5,22,0,60,0))-dbore(12,-1); m.part('lv','Lever',lv,'driver'); add(m,'lv',UP(0,0,za+8.5),'a'); std_small(m); add(m,'cap',UP(0,0,za+16.7),'a')
+    pl=cyl(R,tp)+box(-43,43,-6,6,0,tp)+box(-6,6,15,Y+T-1,0,tp)
+    for q in so(tp-2): pl-=q
+    for t in(-1,1): pl-=box(t*37-2.4,t*37+2.4,-9,9,3,20); pl+=Pos(t*37,0,tp-6)*(Rot(0,0,0)*box(-2.4,2.4,-1.6,1.6,-3,1.2)) if False else box(t*37-2.5,t*37+2.5,-1.4,1.4,2.9,7.6)-box(t*37-2.6,t*37+2.6,-3,3,2.9,4.4)
+    m.part('pl','Lower disk',pl,'driven',note='its tail runs in the slot of the back plate; the springs hook on the small bars'); add(m,'pl',UP(0,0,2-tp),sl=['p',0,0,1])
+    b=(Pos(0,0,0)*(Rot(0,90,0)*Cylinder(3,Lb))+Pos(-Lb/2,0,0)*Sphere(4.4)+Pos(Lb/2,0,0)*Sphere(4.4))&box(-99,99,-9,9,-2.5,9); b=Pos(0,0,2.5)*b; m.part('br','Slanted bar',b,'link',note='two alike, 5 walls; round ends rest in the sockets')
+    m.inst.append(dict(part='cap',M=np.array(UP(0,0,0),float),j='h',sg=1,P=None,parent=None,name='H',tx=None,show={'never':1},sl=['zm',0,0,1])); P=fr((0,1,0),(0,0,1),(1,0,0),(-2.5,0,0))
+    P=np.array([[0,1,0,0],[1,0,0,0],[0,0,-1,2.5],[0,0,0,1.]]) # bar along x, printed on its flat -> bar along the upright axis of the joint
+    for t in(1,-1): m.inst.append(dict(part='br',M=np.array(fr((0,t,0),FZ,(t,0,0),(0,0,0)),float),j='t',sg=-1,P=P,parent='H',name=None,tx=None,show=None,sl=['ro',t,0,0]))
+    m.hw=['Two extension springs, 6 mm across, about 40 mm long, not too strong.']; m.phis=[0,.5,1,1.5,2,2.6,3.14,4,5]
+    m.steps=['Glue the shaft in the top disk, pass it up through the top arm, and press on the lever and a collar.','Put the lower disk on the bed with its tail in the slot of the back plate, and press the plate into the base.','Press the top arm into the back plate, stand the two slanted bars in the sockets between the disks, and hook in the two springs, which hold everything together.','Swing the lever: the bars stand up and force the lower disk down on the bed.']; return m
+def m136():
+    k=kin(136); G=k['G']; zs,R,ri,ro,N,h,x0,wb,xR,xM,xL,rt=[G[q] for q in('zs','R','ri','ro','N','h','x0','wb','xR','xM','xL','rt')]; m=Model(136,'Toothed cam-wheel'); zr=zs+R; m.part('base','Base',base(xL-20,xR+T+20,-40,40,[('x',-24,24,x,T) for x in(xL,xM,xR)],'507 · No. 136')); m.put('base',I); o=hull2([(0,zr,13),(-18,8,6),(18,8,6)])
+    sd=plate(o,T,[(0,zs,HOLE),(0,zr,HOLE)],tongue=(-24,24)); m.part('sd','Standard',sd,note='three alike'); 
+    for x in(xL,xM,xR): m.put('sd',RIGHT(x,0,0))
+    hz(m,G,zs,xL,xR,'w',22); n=N*24; f=jsf(136,[2*pi*i/n for i in range(n+1)]); P=lambda r,a,z:(r*cos(a),r*sin(a),z); w=cyl(ro,wb)
+    def ring(i0,i1): return loft([make_face(Polyline(P(ri,2*pi*i/n,wb-.5),P(ro,2*pi*i/n,wb-.5),P(ro,2*pi*i/n,wb+max(f[i],.02)),P(ri,2*pi*i/n,wb+max(f[i],.02)),close=True)) for i in range(i0,i1+1)],ruled=True)
+    for t in range(3): w+=ring(t*n//3,(t+1)*n//3)
+    m.part('cw','Cam-wheel',w-bore('d',99),'driver',note='print it teeth up; cut your own rim to get another motion',tol=(.05,.3)); m.put('cw',LEFT(x0,0,zs),'w',-1); m.put('cap',RIGHT(x0+.3,0,zs),'w'); m.put('cap',LEFT(x0-wb-.3,0,zs),'w',-1)
+    L=76; r=rev([(0,0),(3.95,0),(3.95,L-46),(3.95,L-46),(8.6,L-46),(8.6,L-41),(3.95,L-36.3),(3.95,L-4),(rt,L-rt),(rt*.7,L-rt*.3),(0,L)]) if False else (rev([(0,0),(3.95,0),(3.95,L-7),(rt,L-rt),(0,L-rt)])+Pos(0,0,L-rt)*Sphere(rt)+cyl(8.6,5,L-46))
+    r=r&box(-9,9,-3.4,9,-1,200); r=Pos(0,0,3.4)*(Rot(90,0,0)*r); m.part('rd','Rod with ledge',r,'driven',note='print it lying on its flat; the ledge carries the spring'); Pm=np.linalg.inv(np.array([[1,0,0,0],[0,0,-1,0],[0,1,0,3.4],[0,0,0,1.]])); add(m,'rd',RIGHT(-76,0,zr),None,Pm,['x',1,0,0])
+    m.hw=['One compression spring, 13 mm across, about 30 mm long, wire about 1 mm, solid length under 10 mm.']; m.phis=[0,.2,.5,.8,1,1.2,1.4,1.7,2.2,3,4]
+    m.steps=['Press the left and the middle standard into the base. Pass the rod through both, with the spring between the left standard and the ledge of the rod.','Slide the cam-wheel on its shaft, teeth towards the rod, with a collar on each side; set the shaft in the standards and press in the right one.','Add crank and collars and turn: every tooth pushes the rod back, and the spring sends it forward again.']; return m
+MODELS[132]=m132; MODELS[136]=m136
