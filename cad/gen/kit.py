@@ -152,5 +152,5 @@ def bevel(R,Z,m,F,hub,bk,hr=10):
     t=loft([Pos(0,0,-1.8)*big,Pos(0,0,zt)*scale(big,s)],ruled=True)
     Re=R*sqrt(2); k=(Re-F)/Re; aa=(R+m*c,m*c); ff=(R-1.2*m*c,-1.2*m*c); q=lambda p:(p[0]*k,R-(R-p[1])*k)
     a2=(aa[0]+3,aa[1]+3); a2k=q(a2); f2=(ff[0]-6,ff[1]-6); bl=rev([(0,-1.8),(ff[0]-(1.8+ff[1])*1 if -1.8<ff[1] else ff[0],-1.8),a2,a2k,(q(ff)[0]-2,q(ff)[1]-2),(0,q(ff)[1]-2)])
-    g=t&bl; g+=rev([(0,-hub),(hr,-hub),(hr,-5),(R-5.5,-5),(ff[0]-.2-(1.8+ff[1]),-1.8),(0,-1.8)]) ; g=Pos(0,0,hub)*g
+    g=t&bl; g+=rev([(0,-hub),(hr,-hub),(hr,max(-hub+.4,-5-(R-5.5-hr))),(R-5.5,-5),(ff[0]-.2-(1.8+ff[1]),-1.8),(0,-1.8)]) ; g=Pos(0,0,hub)*g
     return g-bore(bk,60)

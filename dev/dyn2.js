@@ -1,8 +1,8 @@
-// numeric motion check for movements 11-40: rope and belt lengths stay constant, sheaves and gears roll without slip, nothing jumps, pull x distance balances
+// numeric motion check for movements 11-60: rope and belt lengths stay constant, sheaves and gears roll without slip, nothing jumps, pull x distance balances
 const fs=require('fs');global.window={};global.document={documentElement:{}};global.Path2D=class{};eval(fs.readFileSync(__dirname+'/../js/mechanisms.js','utf8'));const S_=window.MB.SIMS;
 const roll={11:g=>[['a',26.6,'b',17.6]],24:g=>[['a',25,'b',35]],25:g=>[['a',24,'c',24]],26:g=>[['p',20,'c',36]],31:g=>[['w',1,'g',30]],32:g=>[['a',24,'b',38]],34:g=>[['p',18,'r',48]],40:g=>[['a',24,'b',24]]};
-for(let n=11;n<=40;n++){const m=S_[n],P=Object.assign({},m.P),S={},h=.01;let a=m.kin(0,P,S),L0=a.belts.map(b=>b.L),dl=0,jump=0,jn='',slip=0,w=[];const N=9000,snap=[];
- for(let k=1;k<=N;k++){const b=m.kin(k*h,P,S);b.belts.forEach((x,i)=>{if(x.id!=='band')dl=Math.max(dl,Math.abs(x.L-L0[i]));});for(const j in b.j){const v=Math.abs(b.j[j]-a.j[j]);if(!isFinite(v)){jump=1e9;jn=j;}if(v/h>jump){jump=v/h;jn=j;}}
+for(let n=11;n<=60;n++){const m=S_[n],P=Object.assign({},m.P),S={},h=.01;let a=m.kin(0,P,S),L0=a.belts.map(b=>b.L),dl=0,jump=0,jn='',slip=0,w=[];const N=9000,snap=[];
+ for(let k=1;k<=N;k++){const b=m.kin(k*h,P,S);b.belts.forEach((x,i)=>{if(!(x.kind&&x.kind!=="beads"))dl=Math.max(dl,Math.abs(x.L-L0[i]));});for(const j in b.j){const v=Math.abs(b.j[j]-a.j[j]);if(!isFinite(v)){jump=1e9;jn=j;}if(v/h>jump){jump=v/h;jn=j;}}
   for(const [i,ri,j,rj] of (roll[n]||(()=>[]))())slip=Math.max(slip,Math.abs(Math.abs(b.j[i]-a.j[i])*ri-Math.abs(b.j[j]-a.j[j])*rj)/(h*ri));
   if(n>=12&&n<=22&&b.e-a.e>.05)w.push((b.e-a.e)/(b.d-a.d));if([30,33,38].includes(n)&&k%1===0){}a=b;}
  let x='';if([30,33,38].includes(n)){const f=t=>m.kin(t,P,S).j.b,T=f(2*Math.PI)-f(0);x=`one driver turn = ${(T/2/Math.PI).toFixed(6)} driven`;}if(n===35){const F=m.F,q=F(F(0).PT);x=`pinion ${(F(0).PT/2/Math.PI).toFixed(5)} turns per oval turn (34/12=${(34/12).toFixed(5)})`;}if(n===39){x=`flywheel ${((m.kin(2*Math.PI,P,S).j.s-m.kin(0,P,S).j.s)/2/Math.PI).toFixed(4)} turns per arm turn`;}if(n===37){const c=m.kin(16*2*Math.PI*17/16/16,P,S);x=`17 studs = 17 grooves: cone ${(-m.kin(17/16*2*Math.PI,P,S).j.c/2/Math.PI).toFixed(5)} turn`;}

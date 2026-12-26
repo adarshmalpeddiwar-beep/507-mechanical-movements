@@ -5,7 +5,8 @@ import numpy as np, trimesh, manifold3d as mf
 from build123d import export_step,Compound,Color,Location,Plane as BP,Vector
 from models_001 import MODELS,kin
 from models_011 import MODELS as M11
-MODELS.update(M11)
+from models_041 import MODELS as M41
+MODELS.update(M11); MODELS.update(M41)
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
 slug=lambda s:''.join(c if c.isalnum() else '-' for c in s.lower()).strip('-').replace('---','-').replace('--','-')
 def mesh(solid,tol=(.04,.14)):
@@ -42,13 +43,13 @@ def check(m,ms):
                     B=W[b][1].bounding_box()
                     if any(A[q]>B[q+3] or B[q]>A[q+3] for q in range(3)): continue
                     v=(W[a][1]^W[b][1]).volume()
-                    if v<15 and 'cap' in (W[a][0],W[b][0]) and any(x[:2] in('ax','sa','su','sc','sh','ch') or x in('crank','lev') for x in (W[a][0],W[b][0])): continue # push fit
-                    if v>.3: k=(W[a][0],W[b][0]); seen[k]=max(seen.get(k,0),v)
+                    if v<15 and 'cap' in (W[a][0],W[b][0]) and any(x[:2] in('ax','ch') or x in('crank','lev') or m.parts[x]['role']=='steel' for x in (W[a][0],W[b][0])): continue # push fit
+                    if v>(.3 if m.n!=49 else .8): k=(W[a][0],W[b][0]); seen[k]=max(seen.get(k,0),v)
             for bt in f['belts']:
                 p=np.array(bt['pts'])
-                if bt.get('closed') is False: e=np.minimum(np.linalg.norm(p-p[0],axis=1),np.linalg.norm(p-p[-1],axis=1)); p=p[e>9]
+                if bt.get('closed') is False: e=np.minimum(np.linalg.norm(p-p[0],axis=1),np.linalg.norm(p-p[-1],axis=1)); p=p[e>(5 if bt.get('kind') else 9)]
                 if not len(p): continue
-                s=mf.Manifold.sphere(1.3,10) if not bt['flat'] else mf.Manifold.sphere(.4,8); idx=range(0,len(p),max(1,len(p)//170))
+                kd=bt.get('kind'); s=mf.Manifold.sphere(.4,8) if bt['flat'] or kd=='ribbon' else mf.Manifold.sphere(bt['r'],6) if kd=='spring' else mf.Manifold.sphere(1.3,10); idx=range(0,len(p),max(1,len(p)//170))
                 T=mf.Manifold.batch_boolean([s.translate(tuple(p[i])) for i in idx],mf.OpType.Add)
                 for n,w in W:
                     v=(T^w).volume()

@@ -106,12 +106,12 @@ reg3(34,{outLabel:'Ring gear, turns',G:{m:2,Zp:18,Zr:48,c:30,O:[0,78],rp:18,rr:4
 /* 35 — oval gear, and a pinion whose shaft slides in a slotted bar; a spring holds it in gear */
 reg3(35,{outLabel:'Oval gear, turns',get G(){if(this._G)return this._G;const m=2,Z=34,Zp=12,rp=12,q=1.5,f=t=>1/Math.hypot(Math.cos(t)/q,Math.sin(t)),k=Z*PI*m/KIN.polar(f).L;return this._G={m,Z,Zp,rp,b0:135*PI/180,O:[14,66],curve:KIN.polar(t=>k*f(t)),a:k*q,b:k};},
   kin(phi){const G=this.G,F=this.F||(this.F=KIN.follow(G.curve,G.rp,G.Zp,G.b0)),f=F(phi),e=1e-3,w=(F(phi+e).th-F(phi-e).th)/2/e,c=Math.cos(G.b0),s=Math.sin(G.b0),p=[G.O[0]+f.rho*c,G.O[1]+f.rho*s];
-    const band=KIN.loop([{c:[G.O[0]+16*c,G.O[1]+16*s],r:4.5,s:1},{c:p,r:6.9,s:1}],{step:1.2});
-    return{j:{g:f.th,p:f.psi,rho:f.rho},p,w,rho:f.rho,belts:[{id:'band',pts:to3(band.pts,-14.7),travel:0,L:band.L}],read:`pinion steady · oval gear now ${Math.abs(w).toFixed(3)}× its speed`};},
+    const pg=[G.O[0]+16*c,-14.7,G.O[1]+16*s],spr=KIN.coil(pg,[p[0],-14.7,p[1]],{ra:3.5,rb:5.9,r:2.45,n:11,v:[-s,0,c]});
+    return{j:{g:f.th,p:f.psi,rho:f.rho},p,w,rho:f.rho,belts:[spr],read:`pinion steady · oval gear now ${Math.abs(w).toFixed(3)}× its speed`};},
   output(){return this.g.j.g/TAU;},
   draw(){const g=this.g,G=this.G,V=KIN.view(380,480,3),S=SHAPES[35]||{},O=G.O,c=Math.cos(G.b0),s=Math.sin(G.b0),at=r=>[V.X(O[0]+r*c),V.Z(O[1]+r*s)];KIN.shape(V,...O,S.a||G.curve.pts,g.j.g,C['steel-fill'],{pitch:G.curve.pts});KIN.gear(V,...g.p,G.rp,G.Zp,g.j.p,C['brass-fill']);
-    /* slotted bar in front */ctx.beginPath();capsule(...at(0),...at(66),8*V.s);capsule(...at(34),...at(58),4.3*V.s);paint(C.part,C.ink,1.3);const a=at(16),b=at(g.rho-9);springZ(a[0],a[1],b[0],b[1],11,7);circ(...at(16),2.4*V.s);paint(C.part2,C.ink,1.1);KIN.hub(V,...g.p,g.j.p,{crank:9});circ(V.X(O[0]),V.Z(O[1]),4*V.s);paint(C.hi,C.ink,1.3);
-    label('PINION · its shaft slides in the slot',V.X(-52),V.Z(130),'left');label('OVAL GEAR',V.X(O[0]+30),V.Z(O[1]-34),'left');label('SPRING keeps them in gear',V.X(O[0]+4),V.Z(O[1]+50),'left');},
+    /* slotted bar in front */ctx.beginPath();capsule(...at(0),...at(66),8*V.s);capsule(...at(34),...at(58),4.3*V.s);paint(C.part,C.ink,1.3);KIN.wire(V,g.belts[0].pts);circ(...at(16),2.4*V.s);paint(C.part2,C.ink,1.1);KIN.hub(V,...g.p,g.j.p,{crank:9});circ(V.X(O[0]),V.Z(O[1]),4*V.s);paint(C.hi,C.ink,1.3);
+    label('PINION · its shaft slides in the slot',V.X(-52),V.Z(130),'left');label('OVAL GEAR',V.X(O[0]+30),V.Z(O[1]-34),'left');label('SPRING draws the pinion into gear',V.X(O[0]+4),V.Z(O[1]+50),'left');},
   reads(){const g=this.g;return[['Pinion','turns steadily'],['Oval gear now',`${Math.abs(g.w).toFixed(3)} × pinion speed`],['Pinion shaft',`${g.rho.toFixed(1)} mm from the axis`],['Slides',`${(this.G.a-this.G.b).toFixed(1)} mm each way`]];}});
 /* 36 — mangle wheel: the pinion turns one way; it works along the outside of the toothed rib, round its end and back along the inside */
 reg3(36,{outLabel:'Wheel angle, degrees',get G(){if(this._G)return this._G;const m=2,rp=12,Zp=12,Rm=48,h=5,n=82,p=PI*m,Om=(n*p-TAU*h)/(2*Rm),pts=[],N=(a,b)=>Math.max(2,Math.ceil(Math.abs(a-b)));const arc=(c,r,a0,a1)=>{const k=Math.ceil(Math.abs(a1-a0)*r/.12);for(let i=0;i<k;i++){const a=a0+(a1-a0)*i/k;pts.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);}};const e=Om/2,E=s=>[Rm*Math.cos(s*e),Rm*Math.sin(s*e)];

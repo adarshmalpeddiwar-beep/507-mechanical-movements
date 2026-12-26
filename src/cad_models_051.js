@@ -3,31 +3,8 @@ const U=PK.U,{Sh}=PK;PK._S(0.3);
 const pxPoly=(pts,holes=[[0,0]])=>({o:pts,h:holes.map(h=>Sh.hole(h[0],h[1],h[2]))});
 const studShape=(rs)=>Sh.disk(rs);
 /* ---------- 51 ring universal joint ---------- */
-{const Rk=15,zc=U.BT+22,S6=3.2;
- const fork=(()=>{const stem=K.box(2*S6,2*S6,-Rk-58,-Rk-4),bridge=K.box(2*Rk+8,2*S6,-Rk-6,-Rk+0.5);
-   const arm=sx=>K.xf(K.prism([[-S6,-Rk-6],[S6,-Rk-6],[S6,3],[0,6],[-S6,3]],[K.circle(U.SHB,24,0,0)],-3,3),[0,1,0,0, 0,0,1,0, 1,0,0,0, sx*Rk,0,0,1]);
-   return U.printed(K.merge(stem,bridge,arm(1),arm(-1)),K.M4.Rx(PI/2));})();
- const peg=K.xf(U.shaft(10,1.95),K.M4.T(0,0,-1.95*Math.cos(PI/8)));
- const ring=K.merge(K.prism(K.circle(Rk-4,48),[K.circle(Rk-9,48)],-2.5,2.5),...[0,1,2,3].map(k=>K.xf(peg,K.M4.mul(K.M4.Rz(k*PI/2),K.M4.T(Rk-4+3.5,0,0)))));
- PK.defS(51,{summary:'A universal joint of the second form: each fork is pinned to a ring instead of a cross. The ring’s four pegs are the pins of the joint; the output still runs ahead and falls behind twice a turn when the shafts are at an angle.',cam:{yaw:-0.4,pitch:0.75},
-  params:[{id:'b',label:'Shaft angle',min:0,max:45,step:5,value:30,fmt:v=>v+'°'}],
-  base:P=>{const b=(P.b??30)*PI/180,c=Math.cos(b),s=Math.sin(b);return[U.plate(-78,-24+Math.min(0,64*s)-10,Math.max(78*c,24)+10,Math.max(24,64*s+24)),U.wall(-42,0,'x',[[0,zc,4.6]]),U.wall(-66,0,'x',[[0,zc,4.6]]),U.wall(42*c,42*s,b,[[0,zc,4.6]]),U.wall(66*c,66*s,b,[[0,zc,4.6]])];},
-  parts:[{id:'f1',name:'Input fork with square shaft',role:'driver',mesh:fork.mesh},{id:'f2',name:'Output fork with square shaft',role:'driven',mesh:fork.mesh},{id:'r',name:'Ring with four pegs',role:'link',mesh:ring}],
-  pose(phi,g,sim,P){const b=(P.b??30)*PI/180,ax2=[Math.cos(b),Math.sin(b),0],a1=g.a1??phi,a2=g.a2??phi,e1=[0,Math.cos(a1),Math.sin(a1)];const cr=[ax2[1]*e1[2]-ax2[2]*e1[1],ax2[2]*e1[0]-ax2[0]*e1[2],ax2[0]*e1[1]-ax2[1]*e1[0]],l=Math.hypot(...cr),e2=cr.map(v=>v/l),e3=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
-    return{f1:K.M4.mul(U.at([0,0,zc],[1,0,0],a1,[0,1,0]),fork.inv),f2:K.M4.mul(U.at([0,0,zc],[-ax2[0],-ax2[1],0],-a2,[0,0,1]),fork.inv),r:[e1[0],e1[1],e1[2],0, e2[0],e2[1],e2[2],0, e3[0],e3[1],e3[2],0, 0,0,zc,1]};},
-  read:(phi,g)=>`output ${(((g.a2??0)-(g.a1??0))*180/PI).toFixed(1)}° ahead of the input`,drive:'Turn the input shaft by its square end and watch the output.'});}
 /* ---------- 52 stud clutch, 53 reversing bevel clutch ---------- */
-{const zc=U.BT+16;const disk=(holes,studs)=>{let m=K.prism(K.circle(12.5,48),[U.octa(U.SH+0.12),...holes.map(a=>K.circle(2.3,20,8*Math.cos(a),8*Math.sin(a)))],0,6);for(const a of studs)m=K.merge(m,K.cyl(2,6,11,20,8*Math.cos(a),8*Math.sin(a)));return m;};
- const groove=K.loftS([[0,12.5],[2,12.5],[2,8.5],[6,8.5],[6,12.5],[8,12.5]].map(([z,r])=>({o:K.circle(r,48).map(p=>[p[0],p[1],z]),h:[(()=>{const o=U.octa(U.SH+0.12),q=[];for(let i=0;i<8;i++){const a=o[i],b=o[(i+1)%8];for(let k=0;k<6;k++)q.push([a[0]+(b[0]-a[0])*k/6,a[1]+(b[1]-a[1])*k/6]);}return q;})().map(p=>[p[0],p[1],z])]})));
- const lever=K.merge(K.prism(K.hull([...K.circle(5,24),...K.circle(4,24,0,26),...K.circle(4,24,0,-22)]),[K.circle(U.SHB,24)],0,4),K.prism([[-1.6,26],[1.6,26],[1.6,32],[-1.6,32]],[],0,4),K.cyl(3,4,14,20,0,-22));
- PK.defS(52,{summary:'A stud clutch: the disk on the driving shaft carries two studs; the disk that slides on the octagonal driven shaft has two holes. Push the lever and the studs enter the holes, so both shafts turn as one.',cam:{yaw:0.9,pitch:0.5},
-  base:()=>[U.plate(-72,-66,72,24),U.wall(-56,0,'x',[[0,zc]]),U.wall(-26,0,'x',[[0,zc]]),U.wall(32,0,'x',[[0,zc]]),U.wall(60,0,'x',[[0,zc]]),U.post(13,-36,zc+2+0.5+3,zc-2.5)],
-  parts:[{id:'a',name:'Driving disk with studs',role:'driver',mesh:disk([],[0,PI])},{id:'b',name:'Sliding disk with holes',role:'driven',mesh:K.merge(disk([0,PI],[]),K.xf(groove,K.M4.T(0,0,6)))},{id:'sa',name:'Driving shaft',mesh:U.shaft(66)},{id:'sb',name:'Driven shaft',mesh:U.shaft(70)},
-    {id:'lv',name:'Forked lever',role:'link',mesh:lever},{id:'k',name:'Hand crank',role:'driver',mesh:U.crank()},{id:'ind',name:'Pointer disc',role:'driven',mesh:U.collar(9,3)},{id:'col',name:'Collar',role:'small',qty:2,mesh:U.collar()},{id:'cap',name:'Pin cap',role:'small',mesh:U.capMesh()}],
-  pose(phi,g,sim){const gap=(g.gap||0)*0.3,xb=1+gap,ab=sim?sim.a:phi,gx=xb+10,th=Math.asin(Math.max(-1,Math.min(1,(gx-13)/30)));
-    return{a:U.at([-6,0,zc],[1,0,0],phi),b:K.M4.mul(U.at([xb+14,0,zc],[-1,0,0],-ab),K.M4.id()),sa:U.shaftAt([-33,0,zc],[1,0,0],phi),sb:U.shaftAt([37,0,zc],[1,0,0],ab),lv:K.M4.mul(K.M4.T(13,-36,zc-2),K.M4.Rz(-th)),k:U.at([-66,0,zc],[-1,0,0],-phi),ind:U.at([66,0,zc],[1,0,0],ab),col:[U.at([-24,0,zc],[1,0,0],phi),U.at([62,0,zc],[1,0,0],ab)],cap:K.M4.T(13,-36,zc+2.5)};},
-  read:(phi,g)=>g.on?'studs in the holes · driven shaft turns':'thrown out',drive:'Turn the crank and push the lever to engage.'});}
-for(const NN of [53,87]){const Z=18,m=2,Rp=18,d=PI/4,f=7,Hc=U.BT+Rp+8,zt=f*Math.cos(d),Lp=Rp/Math.tan(d);
+for(const NN of [87]){const Z=18,m=2,Rp=18,d=PI/4,f=7,Hc=U.BT+Rp+8,zt=f*Math.cos(d),Lp=Rp/Math.tan(d);
  const side=()=>K.merge(U.bevel(Rp,Z,d,f,{bore:'round'}),K.cyl(1.8,zt,zt+4,16,0,7),K.cyl(1.8,zt,zt+4,16,0,-7));
  const coll=K.merge(K.prism(K.circle(10,40),[U.octa(U.SH+0.12),K.circle(2.2,16,0,7),K.circle(2.2,16,0,-7)],0,9),K.prism(K.circle(12,40),[K.circle(10.2,40)],3,6));
  PK.defS(NN,{summary:NN===87?'Self-reversing gear (shown with the reversing clutch it uses): the upright bevel drives two loose bevels opposite ways and the double clutch locks one or the other to the shaft. In Brown’s machine a weighted lever throws the clutch over at each end of the travel.':'Reversing gear: the upright bevel drives two bevels that run loose on the level shaft, so they turn opposite ways. A double clutch slides on the octagonal shaft between them; push it left or right and its holes catch the studs on one bevel or the other, and the shaft turns forward or backward.',cam:{yaw:0.6,pitch:0.45},
@@ -39,7 +16,7 @@ for(const NN of [53,87]){const Z=18,m=2,Rp=18,d=PI/4,f=7,Hc=U.BT+Rp+8,zt=f*Math.
     lv:K.M4.mul(K.M4.T(-14,-34,Hc-2),K.M4.Rz(Math.asin(Math.max(-1,Math.min(1,x/30))))),ind:U.at([64,0,Hc],[1,0,0],a),col:U.at([-64,0,Hc],[-1,0,0],-a),cap:K.M4.T(0,0,Hc-Lp+zt+0.5)};},
   read:(phi,g)=>g.sel>0?'clutch left · forward':g.sel<0?'clutch right · reverse':'neutral',drive:'Turn the upright bevel by its knob and move the lever left or right.'});}
 /* ---------- tappet-and-stud steppers (54, 65, 70, 71), straight from the simulation's geometry ---------- */
-for(const n of [54,65,70,71]){const sim=window.MB.SIMS[n];if(!sim||!sim.G)continue;const G=sim.G,D=sim.D,Wc=sim.Wc,N=G.N,rd=G.rt-30,star=sim.o.style==='star',rim=sim.o.rim;
+for(const n of [65,70,71]){const sim=window.MB.SIMS[n];if(!sim||!sim.G)continue;const G=sim.G,D=sim.D,Wc=sim.Wc,N=G.N,rd=G.rt-30,star=sim.o.style==='star',rim=sim.o.rim;
   const studs=[];for(let i=0;i<N;i++){const t=i*TAU/N;studs.push([G.rs*Math.cos(t),G.rs*Math.sin(t),PK.TH+PK.GAP,G.ps*0.3]);}
   const wheelShape=star?(()=>{const pts=[];for(let i=0;i<N;i++){const t=i*TAU/N;pts.push([(G.rs+4)*Math.cos(t),(G.rs+4)*Math.sin(t)],[G.rs*0.5*Math.cos(t+PI/N),G.rs*0.5*Math.sin(t+PI/N)]);}return pxPoly(pts);})():{o:Sh.circle(G.rs+G.ps+2,96),h:[Sh.hole(0,0),...Array.from({length:N},(_,i)=>{const t=(i+0.5)*TAU/N;return Sh.circle(G.rs*0.22,24,G.rs*0.6*Math.cos(t),G.rs*0.6*Math.sin(t));})]};
   const restR=Math.hypot(Wc[0]+G.rs*Math.cos(PI+PI/N)-D[0],Wc[1]+G.rs*Math.sin(PI+PI/N)-D[1])-G.ps-1;
@@ -109,40 +86,14 @@ for(const n of [77,78,206,236]){const sim=window.MB.SIMS[n];if(!sim)continue;con
   pose(g){const long=[F[0]+sim.L2*Math.cos(g.b),F[1]-sim.L2*Math.sin(g.b)],ta=PI+0.35,r=sawR(ta-g.w,N,62,88)+2,T=[Wc[0]+r*Math.cos(ta),Wc[1]+r*Math.sin(ta)];
     return{d:[D[0],D[1],g.phi],t:[F[0],F[1],-g.b],pw:[long[0],long[1],Math.atan2(T[1]-long[1],T[0]-long[0])],w:[Wc[0],Wc[1],g.w]};},drive:'Turn the large wheel by its knob; each turn moves the count wheel one tooth.'});}
 /* ---------- 55 wheel with outer and inner teeth driving two pinions ---------- */
-{const O=[400,260];for(const n of [55,200])PK.def(n,{S:0.25,summary:'One wheel carries teeth on its rim and a ring of teeth inside. A pinion on the rim turns five times as fast the opposite way; a pinion inside the ring turns three times as fast the same way, so one wheel gives two different speeds.',
+{const O=[400,260];for(const n of [200])PK.def(n,{S:0.25,summary:'One wheel carries teeth on its rim and a ring of teeth inside. A pinion on the rim turns five times as fast the opposite way; a pinion inside the ring turns three times as fast the same way, so one wheel gives two different speeds.',
   parts:[{id:'w',name:'Wheel, 60 outer teeth',role:'driver',layer:1,shape:S=>S.gear(150,60,{lighten:false}),bosses:[[120,0,12,3.5]]},{id:'r',name:'Inner ring, 36 teeth (glue under the wheel)',role:'driver',layer:0,shape:S=>({o:S.circle(118,96),h:S.ring(90,36,118).h})},
     {id:'a',name:'Outer pinion, 12 teeth',role:'driven',layer:1,shape:S=>S.gear(30,12)},{id:'b',name:'Inner pinion, 12 teeth',role:'driven',layer:0,shape:S=>S.gear(30,12)}],
   ground:[[O[0],O[1],0,1],[O[0]+180,O[1],1,1],[O[0]-60,O[1],0,0,false]],
   pose(g){return{w:[O[0],O[1],g.phi],r:[O[0],O[1],g.phi+PI/36],a:[O[0]+180,O[1],g.a+PI/12],b:[O[0]-60,O[1],g.b]};},drive:'Turn the big wheel by its knob; watch the two pinions.'});}
 /* ---------- 56 back-gear throw-out ---------- */
-{PK.def(56,{S:0.3,summary:'A display model of the back-gear throw-out: lifting the lever draws the small gear out of mesh, so the spindle runs direct; dropping it puts the gears back in for slow, strong drive.',
-  parts:[{id:'G',name:'Spindle gear, 32 teeth',role:'driven',layer:0,shape:S=>S.gear(80,32)},{id:'p',name:'Back pinion, 12 teeth',role:'driver',layer:0,shape:S=>S.gear(30,12)},{id:'sl',name:'Sliding bearing block',role:'link',layer:1,shape:S=>S.rect(60,30,0,0,[]),pins:[[0,0,1]]},
-    {id:'lv',name:'Throw-out lever',role:'driver',layer:1,shape:S=>S.lever([[0,0,14],[90,0,8]],[[0,0]]),bosses:[[84,0,12,3.5]]}],
-  ground:[[330,300,0,0],[560,150,1,1]],fixed:[{shape:S=>S.rect(10,120,330-40,150),l1:1},{shape:S=>S.rect(10,120,330+40,150),l1:1}],
-  pose(g,s){const y=300-110-g.dy;return{G:[330,300,g.phi*s.sp],p:[330,y,-g.phi*1.0],sl:[330,y,0],lv:[560,150,g.on?0.4:-0.6]};},drive:'Swing the lever to throw the back gear in and out.'});}
 /* ---------- 57 sun, planets and ring ---------- */
-{const O=[400,265];PK.def(57,{S:0.3,summary:'A sun gear and a ring gear with three planets between them on a carrier. Driving the ring and the sun in opposite directions (Brown used two belts) makes the planets roll round, turning about their own pins and orbiting the centre at the same time.',
-  parts:[{id:'r',name:'Ring gear, 48 internal teeth',role:'driven',layer:1,shape:S=>S.ring(120,48,146)},{id:'s',name:'Sun gear, 24 teeth',role:'driver',layer:1,shape:S=>S.gear(60,24),bosses:[[30,0,12,3.5]]},
-    {id:'p',name:'Planet gear, 12 teeth',role:'link',layer:1,qty:3,shape:S=>S.gear(30,12)},{id:'c',name:'Carrier',role:'link',layer:0,shape:S=>S.lever([0,1,2].map(k=>[90*Math.cos(k*TAU/3),90*Math.sin(k*TAU/3),14]).concat([[0,0,20]]),[[0,0]]),pins:[0,1,2].map(k=>[90*Math.cos(k*TAU/3),90*Math.sin(k*TAU/3),1])},
-    {id:'i',name:'Guide roller',role:'link',layer:1,qty:3,shape:S=>S.disk(14)}],
-  ground:[[O[0],O[1],0,1],...[0,1,2].map(k=>{const a=-PI/2+k*TAU/3;return[O[0]+160*Math.cos(a),O[1]+160*Math.sin(a),1,1];})],
-  pose(g){const ts=TAU/24,tr=TAU/48;return{r:[O[0],O[1],g.r+tr/2],s:[O[0],O[1],g.s+ts/2],p:[0,1,2].map(k=>{const b=g.c+k*TAU/3;return[O[0]+90*Math.cos(b),O[1]+90*Math.sin(b),g.p+k*TAU/3];}),c:[O[0],O[1],g.c],i:[0,1,2].map(k=>{const a=-PI/2+k*TAU/3;return[O[0]+160*Math.cos(a),O[1]+160*Math.sin(a),-g.r*146/14];})};},
-  drive:'Turn the sun by its knob while holding the ring, or turn both; watch the planets.'});}
 /* ---------- 58, 59, 60 belt shifting between fast and loose pulleys ---------- */
-for(const [n,stops,names] of [[58,[0,1,0.55,0.25],['loose','1st','2nd','3rd']],[59,[0,1,0.4],['loose','quick','slow']],[60,[0,1,0,0.5],['loose','fast','loose','fast 2']]]){const k=stops.length,w=20,x0=-k*w/2,zA=70,zB=22,Rd=12,Rp=11;
-  const pul=(fast,r)=>K.merge(K.lathe([[fast?0.01:U.SHB,0],[r,0],[r+1.2,1],[r+1.2,w-3],[r,w-2],[fast?0.01:U.SHB,w-2]],48),...(fast?[K.prism(K.circle(r,48),[U.octa(U.SH+0.12)],0,w-2)]:[]));
-  const pulley=(fast,r)=>fast?K.loftS([0,1,w-3,w-2].map((z,i)=>({o:K.circle(i===0||i===3?r:r+1.2,48).map(p=>[p[0],p[1],z]),h:[(()=>{const o=U.octa(U.SH+0.12),q=[];for(let a=0;a<8;a++){const A=o[a],B=o[(a+1)%8];for(let j=0;j<6;j++)q.push([A[0]+(B[0]-A[0])*j/6,A[1]+(B[1]-A[1])*j/6]);}return q;})().map(p=>[p[0],p[1],z])]}))):K.lathe([[U.SHB,0],[r,0],[r+1.2,1],[r+1.2,w-3],[r,w-2],[U.SHB,w-2]],48);
-  const parts=[{id:'dr',name:'Driving drum',role:'driver',mesh:K.lathe([[U.SH+0.2,0],[Rd,0],[Rd+1,2],[Rd+1,k*w+6],[Rd,k*w+8],[U.SH+0.2,k*w+8]],64)},{id:'sa',name:'Drum shaft',mesh:U.shaft(k*w+50)},{id:'sb',name:'Driven shaft',role:'driven',mesh:U.shaft(k*w+50)},
-    ...stops.map((s,i)=>({id:'p'+i,name:`Pulley ${i+1} (${names[i]}${s===0?', runs loose':', fast to the shaft'})`,role:s===0?'link':'driven',mesh:pulley(s!==0,Rp-(s?(1-s)*3:0))})),{id:'f',name:'Belt fork',role:'link',mesh:K.prism([[-6,-14],[6,-14],[6,14],[-6,14]],[K.rrect(8,22,2,4)],0,4)},
-    {id:'k',name:'Hand crank',role:'driver',mesh:U.crank()},{id:'ind',name:'Pointer disc',role:'driven',mesh:U.collar(9,3)}];
-  PK.defS(n,{summary:`Belt shifting: a wide drum drives a row of ${k} pulleys on the shaft below. Pulleys marked loose turn freely on the shaft; the others are fast to it. Slide the belt fork along and the belt moves from pulley to pulley, so the driven shaft stops or runs at a different speed.`,cam:{yaw:-0.5,pitch:0.55},
-    base:()=>[U.plate(x0-36,-26,-x0+36,40),U.wall(x0-14,0,'x',[[0,zA],[0,zB]],22,5,zA+10),U.wall(-x0+14,0,'x',[[0,zA],[0,zB]],22,5,zA+10),U.wall(x0-14,28,'x',[[0,(zA+zB)/2]],12,5),U.wall(-x0+14,28,'x',[[0,(zA+zB)/2]],12,5)],
-    parts:parts.concat([{id:'rod',name:'Fork rod',mesh:U.shaft(k*w+40)}]),
-    pose(phi,g,sim){const i=g.i??0,xb=x0+i*w+w/2,a=sim?sim.a:0,o={dr:U.at([x0-4,0,zA],[1,0,0],phi),sa:U.shaftAt([0,0,zA],[1,0,0],phi),sb:U.shaftAt([0,0,zB],[1,0,0],a),f:K.M4.mul(K.M4.T(xb,14,(zA+zB)/2),K.M4.Ry(PI/2)),rod:U.shaftAt([0,28,(zA+zB)/2],[1,0,0],0),k:U.at([x0-24,0,zA],[-1,0,0],-phi),ind:U.at([-x0+20,0,zB],[1,0,0],a)};
-      stops.forEach((s,j)=>{o['p'+j]=U.at([x0+j*w+1,0,zB],[1,0,0],s===0?phi*0.6:a);});return o;},
-    belts(phi,g){const i=g.i??0,xb=x0+i*w+w/2,pts=[];for(let t=0;t<=48;t++){const u=t/48*TAU;const top=Math.sin(u)>0;}const R=ropeThru([{c:[0,zA],r:Rd+1.2},{c:[-30,zB],r:0},{c:[0,zB],r:Rp+1.2,s:1}]);
-      const ring=[];for(let t=0;t<=36;t++){const u=-PI/2+t/36*PI;ring.push([xb,(Rd+1.6)*Math.cos(u),zA+(Rd+1.6)*Math.sin(u)]);}for(let t=0;t<=36;t++){const u=PI/2+t/36*PI;ring.push([xb,(Rp+1.6)*Math.cos(u),zB+(Rp+1.6)*Math.sin(u)]);}return[{pts:ring,r:1.6,closed:true}];},
-    read:(phi,g)=>`belt on pulley ${(g.i??0)+1}: ${names[g.i??0]}`,hardware:['A flat rubber band about 15 mm wide as the belt.'],drive:'Turn the drum and slide the fork to move the belt.'});}
 /* ---------- 61, 62 bevel differential with a carrier ring ---------- */
 for(const n of [61,62,226,495,503,506]){const Z=18,Rp=18,d=PI/4,f=7,Hc=U.BT+Rp+20,zt=f*Math.cos(d),Lp=Rp/Math.tan(d),Rr=Lp+12;
   const carrier=K.merge(K.prism(K.circle(Rr+5,64),[K.circle(Rr-3,64)],-3,3),...[0,PI].map(a=>K.xf(K.prism([[-4,-3],[4,-3],[4,3],[-4,3]],[],Lp-zt-4,Rr),K.M4.mul(K.M4.Rz(a),K.M4.mul(K.M4.Ry(PI/2),K.M4.T(0,0,0))))));
