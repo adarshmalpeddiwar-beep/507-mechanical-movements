@@ -22,3 +22,15 @@ def m112():
     m.part('hd','Head',rev([(0,0),(9,0),(13,3),(13,6),(10,8.6),(0,8.6)])-cyl(4.05,8.4,-1),'link',note='press it on the top of the stock'); m.put('hd',UP(0,0,zt+8.4),'b'); m.phis=[0,.4,.8,1.2,1.57,2,2.6,3.1,3.6,4.2,4.7,5.3,5.9]
     m.steps=['Stand the stock in the socket of the base and thread the button on it, tail towards the back.','Press the back plate into the base with the tail of the button in its slot. Push the top arm over the stock into the back plate and press on the head.','Hold the button and move it up and down: the stock spins one way and then the other.']; return m
 MODELS[111]=m111; MODELS[112]=m112
+fl(121,122,123,124,125,126,127,128,130)
+def m129():
+    G=kin(129)['G']; R1,R2,zs,xL,xR,b1,b2,rs=[G[q] for q in('R1','R2','zs','xL','xR','b1','b2','rs')]; m=Model(129,'Chinese windlass'); m.part('base','Base',base(xL-20,xR+T+20,-42,42,[('x',-26,26,x,T) for x in(xL,xR)],'507 · No. 129')); m.put('base',I)
+    m.part('sd','Side plate',plate(hull2([(0,zs,14),(-20,8,6),(20,8,6)]),T,[(0,zs,HOLE)],tongue=(-26,26),cut=[Pos(0,80)*RectangleRounded(18,90,8)]),note='two alike'); m.put('sd',RIGHT(xL,0,0)); m.put('sd',RIGHT(xR,0,0)); hz(m,G,zs,xL,xR,'w',26)
+    a=b1[0]-2.5; L=b2[1]+2.5-a; q=lambda x:x-a; d=rev([(0,0),(R1+5,0),(R1+5,2.5),(R1,2.5),(R1,q(-3.5)-5),(R1+5,q(-3.5)),(R1+5,q(-.5)),(R2,q(-.5)),(R2,q(b2[1])-5),(R2+5,q(b2[1])),(R2+5,L),(0,L)])-bore('d',L)
+    for x,r in((b1[0]+4,R1),(b2[1]-9,R2)): d-=Pos(0,0,q(x))*(Rot(0,90,0)*cyl(1.7,40,4.5))
+    m.part('dr','Barrel in two sizes',d,'driver',note='print it standing on its large end; the small holes take the ends of the rope'); m.put('dr',RIGHT(a,0,zs),'w'); m.put('cap',RIGHT(b2[1]+2.9,0,zs),'w'); m.put('cap',LEFT(a-.4,0,zs),'w',-1)
+    ca,cb=cheeks(0,30); S=['x',1,0,0,'z',0,0,1]; m.part('pu','Pulley',sheave(rs,'pin'),'driven'); m.part('ca','Block, back cheek with pins',ca,'small'); m.part('cb','Block, front cheek',cb,'small',note='presses onto the pins; a drop of glue holds it'); m.part('ld','Load',loadbody(26,15,9),'driven',note='hangs on the lower pin; fit it before the front cheek')
+    add(m,'ca',FRONT(0,7,0),sl=S); add(m,'cb',FRONT(0,-4.5,0),sl=S); add(m,'pu',FRONT(0,4,0),'s',sl=S); add(m,'ld',UP(0,0,-30-9-15),sl=S)
+    m.hw=[f"About 750 mm of 3 mm cord."]; m.phis=[0,1.1,2.4,4,6,8,10,12.5,15,17.5]
+    m.steps=['Build the block: pulley on the middle pin of the back cheek, load on the lower pin, then press on the front cheek.','Slide the barrel on its shaft with a collar at each end, set the shaft in both side plates and press the plates into the base. Add crank and collars.','Knot the cord in the hole of the large barrel and wind on a turn and a half, coming off at the front. Lead it under the pulley and up to the small barrel, wind on four turns and a half from the back, and knot it.','Turn the crank: the rope winds on to the large barrel and off the small one, and the load rises 22 mm a turn.']; return m
+MODELS[129]=m129
