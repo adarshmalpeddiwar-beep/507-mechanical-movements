@@ -3,7 +3,7 @@ const reg3=KIN.reg3,v3=KIN.v3,boxP=(x0,x1,y0,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y
 const at=(p,dx,dz)=>[p[0]+(dx||0),p[1]+(dz||0)];
 const boxer=S=>(x0,x1,y0,y1,z0,z1,f)=>S.ext(ZF(0,0,0),boxP(x0,x1,y0,y1),z0,z1,f,{lw:.8});
 reg3(132,{outLabel:'Platen down, mm',G:{Lb:56,r:20,zt:141,za:152,R:28,Y:36,d0:130*PI/180,d1:12*PI/180,tp:12},
-  kin(phi){const G=this.G,f=.5-.5*Math.cos(phi),d=G.d0+(G.d1-G.d0)*f,c=2*G.r*Math.sin(d/2),h=Math.sqrt(G.Lb*G.Lb-c*c),zb=G.zt-h,h0=Math.sqrt(G.Lb*G.Lb-(2*G.r*Math.sin(G.d0/2))**2),y=0,sp=(x,id)=>KIN.coil([x,y,G.za+2],[x,y,zb-4],{r:3,n:10,wire:.45,ra:3.2,rb:3.2,v:[0,1,0],id});
+  kin(phi){const G=this.G,f=.5-.5*Math.cos(phi),d=G.d0+(G.d1-G.d0)*f,c=2*G.r*Math.sin(d/2),h=Math.sqrt(G.Lb*G.Lb-c*c),zb=G.zt-h,h0=Math.sqrt(G.Lb*G.Lb-(2*G.r*Math.sin(G.d0/2))**2),y=0,sp=(x,id)=>KIN.coil([x,y,G.za+5.5],[x,y,zb-4],{r:3,n:10,wire:.45,ra:3.2,rb:3.2,v:[0,1,0],id});
     return{j:{a:d,h:d/2,t:Math.asin(c/G.Lb),ro:G.r*Math.cos(d/2),zm:(G.zt+zb)/2,p:zb},zb,d,out:h-h0,dn:Math.sin(phi)>0,belts:[sp(-37,'s1'),sp(37,'s2')],read:`platen ${(h-h0).toFixed(1)} mm down, bars turned to ${(d*180/PI).toFixed(0)}°`};},output(){return this.g.out;},
   draw(){const g=this.g,G=this.G,S=KIN.scene(395,472,2.22,-.3,.18),b=boxer(S),st=C['steel-fill'],br=C['brass-fill'],M=ZF(0,0,0);b(-54,54,-40,52,0,6,C.part);S.flush();b(-46,46,G.Y,G.Y+8,6,170,C.part);S.flush();S.cyl(M,24,6,G.zt-60-G.tp+.5+4.5,C.part2,{lw:.3,m:36});S.flush();
     const zp=g.zb+2;b(-6,6,20,G.Y,zp-G.tp,zp,st);S.flush();b(-43,43,-6,6,zp-G.tp,zp,st);S.flush();S.cyl(M,G.R,zp-G.tp,zp,st,{lw:.3,m:40});S.flush();

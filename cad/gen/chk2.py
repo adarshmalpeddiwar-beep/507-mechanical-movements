@@ -65,8 +65,9 @@ if __name__=='__main__':
             if any(v is None for v in j.values()): seen[('NaN',str([k for k in j if j[k] is None]))]=(1,x); continue
             for q,L in parts:
                 px,pz=q.get('at') or(0,0); s=q.get('sl') or []
-                for i in range(0,len(s),4): px+=s[i+1]*j[s[i]]; pz+=s[i+3]*j[s[i]]
-                an=(q.get('sg') or 1)*j[q['j']] if q.get('j') else 0; W.append((q['id'],[(a_,b_,AF.translate(AF.rotate(g,degrees(an),origin=(0,0)),px,pz)) for a_,b_,g in L]))
+                dy=0
+                for i in range(0,len(s),4): px+=s[i+1]*j[s[i]]; pz+=s[i+3]*j[s[i]]; dy+=(s[i+2] or 0)*j[s[i]]
+                an=(q.get('sg') or 1)*j[q['j']] if q.get('j') else 0; W.append((q['id'],[(a_+dy,b_+dy,AF.translate(AF.rotate(g,degrees(an),origin=(0,0)),px,pz)) for a_,b_,g in L]))
             W2=W+[(k,[(a_,b_,g)]) for k,a_,b_,g in fixed]
             for i in range(len(W)):
                 for m in range(i+1,len(W2)):
