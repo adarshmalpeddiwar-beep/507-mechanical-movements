@@ -1,12 +1,13 @@
 /* ================= REVISION 3 · 121–130 (flat machines, see sims_dz06.js and sims_dz11.js) ================= */
 const {Cc,Ch,Cp,Cr,Cn,Bore,HEX,YF,Ydep,flatm}=KIN.fm,spk=KIN.spk,rot=KIN.rot,FX=KIN.fx,pol=KIN.pol;
 Object.assign(FX,{
+  plen:P=>{let l=0;for(let i=1;i<P.length;i++)l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2]);return l;},
   /* wheel with straight, square teeth; f = half width of a tooth as part of the pitch */
   sq:(N,ri,ro,f=.24)=>{const o=[];for(let i=0;i<N;i++){const a=i*TAU/N,w=f*TAU/N*ro;for(const [r,s] of [[ri,-1],[ro,-1],[ro,1],[ri,1]]){const b=a+s*Math.asin(w/r);o.push([r*Math.cos(b),r*Math.sin(b)]);}}return o;},
   /* point where a cord from p touches a pulley; s = side */
   tan:(c,R,p,s)=>{const a=Math.atan2(p[1]-c[1],p[0]-c[0])+s*Math.acos(R/Math.hypot(p[0]-c[0],p[1]-c[1]));return[c[0]+R*Math.cos(a),c[1]+R*Math.sin(a),a];},
   /* cord along flat points at one depth */
-  cord:(id,P,d,travel=0)=>{const pts=[],y=typeof d==='function'?d:()=>Ydep(d);let L=0;for(let i=0;i<P.length;i++){if(!i){pts.push([P[0][0],y(0),P[0][1]]);continue;}const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/3));for(let k=1;k<=n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,y(L+l*k/n),a[1]+(b[1]-a[1])*k/n]);L+=l;}return{id,pts,travel,L:KIN.openL(pts),closed:false};},
+  cord:(id,P,d,travel=0)=>{const pts=[],y=typeof d==='function'?d:()=>Ydep(d);let L=0;for(let i=0;i<P.length;i++){if(!i){pts.push([P[0][0],y(0),P[0][1]]);continue;}const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/3));for(let k=1;k<=n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,y(L+l*k/n),a[1]+(b[1]-a[1])*k/n]);L+=l;}return{id,pts,travel,L:FX.plen(pts),closed:false};},
   /* grooved pulley that prints without support; cord centre 4.6 above its foot, at radius R */
   pul:(R,x=[])=>[Cc(0,0,R+2.6,0,2.2),Cc(0,0,R-1.5,0,7),Cc(0,0,R-.5,6.6,7.1),Cc(0,0,R+.5,6.95,7.4),Cc(0,0,R+1.5,7.3,7.8),Cc(0,0,R+2.6,7.65,9.4),...x,Bore()],
   /* lever of half length h whose ends hang on links from p and q, middle on an upright (x) or level (z) line */
