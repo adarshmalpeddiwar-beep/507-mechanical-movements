@@ -31,7 +31,7 @@ def m202():
 def m207():
     G=kin(207)['G']; mo,rw,L,zw=G['m'],G['rw'],G['len'],G['zw']
     def post(m,F):
-        hel,sec,p,rf_,ro=wormhalves(rw,mo,L); th=Rot(0,0,360*((.75-L/2/p)%1))*sweep(sec,path=hel,is_frenet=True); wm=(th+cyl(rf_,L+2*p,-p))&cyl(ro+1,L); w2=Pos(0,0,L)*wm.mirror(Plane.XY); halves(m,('wa','wb'),wm-bore('d',300),('Right-handed worm, first half','Right-handed worm, second half')); halves(m,('wc','wd'),w2-bore('d',300),('Left-handed worm, first half','Left-handed worm, second half'))
+        hel,sec,p,rf_,ro=wormhalves(rw,mo,L); th=Rot(0,0,360*((.75-L/2/p)%1))*sweep(sec,path=hel,is_frenet=True); wm=(th+cyl(rf_,L+2*p,-p))&cyl(ro+1,L); w2=Pos(0,0,L)*wm.mirror(Plane.XY); halves(m,('wa','wb'),wm-Rot(0,0,180)*bore('d',300),('Right-handed worm, first half','Right-handed worm, second half')); halves(m,('wc','wd'),w2-Rot(0,0,180)*bore('d',300),('Left-handed worm, first half','Left-handed worm, second half'))
         A4=lambda q:np.vstack([np.array(q,float)[:3],[0,0,0,1]]) if np.array(q).shape[0]==3 else np.array(q,float)
         M=lambda x:UP(x,0,zw)@R180@RIGHT(-L/2,0,0); Fz=np.diag([1.,1,-1,1]); Fz[2,3]=L; Mx=np.diag([-1.,1,1,1]); wormaxis(m,74,zw,[('wc','wd'),('wa','wb')],L,[-G['x'],G['x']],sg=-1,W=lambda x:M(x) if x>0 else Mx@M(-x)@np.linalg.inv(Fz))
     return flatmodel(207,make={'wr':lambda F,q:wwheel(F['worm'],q),'wl':lambda F,q:wwheel(F['worm'],q,True)},post=post,xs=[('x',-9.3,9.3,74,T),('x',-9.3,9.3,-74-T,T)])

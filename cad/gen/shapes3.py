@@ -2,7 +2,7 @@
 from shapes import *
 out={}; rd=lambda g,t=.012:[[round(x,3),round(y,3)] for x,y in biggest(g).simplify(t).exterior.coords[:-1]]
 import sys
-from shapely.geometry import box
+from shapely.geometry import box,LineString
 R_=lambda g,a,o=(0,0):A.rotate(g,degrees(a),origin=o)
 def cam205():
     # wheel at (0,0), cam axis at (0,-D); one cam tooth to a wheel pitch of 30 deg; tooth: radial bar 5 wide from 34 to 52
@@ -64,6 +64,83 @@ def ell209():
     # catch: a stud at the far end of A, a fork at the near end of B
     far=a*(1+e); near=a*(1-e); st=Point(far,0).buffer(3.12); sw=unary_union([R_(A.translate(R_(st,f[0]),-2*a,0),-f[1]) for f in F]); fk=Point(-near+1,0).buffer(12).difference(sw); fk=unary_union([q for q in (fk.geoms if fk.geom_type!='Polygon' else [fk])]); parts=[q for q in (fk.geoms if fk.geom_type!='Polygon' else [fk])]; print('  fork pieces',[(round(q.area),[round(v) for v in q.bounds]) for q in parts]); fk=max(parts,key=lambda q:q.area); fk=fk.buffer(-.5).buffer(.5); out[209]=dict(a=rd(A0),b=rd(B0),f=rd(fk),L=round(L,4))
     out[209]['ja']=[round(f[0],5) for f in F[::12]]; out[209]['jb']=[round(f[1],5) for f in F[::12]]
+def x_lock211():
+    # wheel at (0,0) pitch radius 42, pinion 14 teeth at (D,0), turned -3 per unit while in gear; module 2
+    m,Zp,Zw=2,14,42; D=(Zp+Zw)*m/2; Rl=43.6; cut=Point(-D,0).buffer(Rl+.12,quad_segs=200); gp=gearpoly(Zp,m,back=-.02)
+    # pinion: locking hollow at angle pi, horns of full radius on both sides of it
+    horn=Point(0,0).buffer(16.6,quad_segs=60).intersection(Polygon([(0,0)]+[(60*cos(pi+t),60*sin(pi+t)) for t in np.linspace(-.92,.92,40)])); P=gp.difference(Polygon([(0,0)]+[(60*cos(pi+t),60*sin(pi+t)) for t in np.linspace(-.92,.92,40)])).union(Point(0,0).buffer(11.4,quad_segs=60)).union(horn); P=biggest(P.difference(cut)).buffer(-.25).buffer(.25)
+    span=2*pi/3; N=2400; F=[(-span/2+span*i/N) for i in range(N+1)] # wheel angle w counted from the middle of the movement
+    pa=lambda w:-3*(w+span/2) # pinion angle, 0 at rest
+    W=Point(0,0).buffer(Rl,quad_segs=240); sw=unary_union([R_(A.translate(R_(P.buffer(.07),pa(w)),D,0),-w) for w in F]); W=biggest(W.difference(sw)).buffer(-.12).buffer(.12)
+    # guide-piece on the pinion and two fingers on the wheel, in a plane of their own
+    fing=[R_(unary_union([Point(36,0).buffer(3.5),Point(46,0).buffer(2.6)]).convex_hull,a) for a in(radians(50),-radians(50))]; g=Point(0,0).buffer(17,quad_segs=60); c=[]
+    for i in range(-900,901):
+        w=radians(i/9); r=pa(min(max(w,-span/2),span/2)); c+=[R_(A.translate(R_(f.buffer(.12),w),-D,0),-r) for f in fing]
+    g=biggest(g.difference(unary_union(c)).buffer(-.6).buffer(.6)); print('  guide',round(g.area)); fw=unary_union(fing)
+    def play(w):
+        r=pa(min(max(w,-span/2),span/2)); q=[]
+        for sg in(1,-1):
+            d=0
+            while d<.5 and R_(W,w).intersection(A.translate(R_(P,r+sg*d),D,0)).area<.03 and R_(fw,w).intersection(A.translate(R_(g,r+sg*d),D,0)).area<.03: d+=.01
+            q.append(round(degrees(d),1))
+        return q
+    print(211,'area',round(W.area),'play by wheel angle',[(round(degrees(w)),play(w)) for w in np.linspace(-span/2-.2,span/2+.2,25)]); out[211]=dict(w=rd(W),p=rd(P),g=rd(g))
+def geneva(n,N,D,pr):
+    r=D*sin(pi/N); Rb=D*cos(pi/N)+1; rl=r-pr-1.2; s0=D-r-pr-.8; g=Point(0,0).buffer(Rb,quad_segs=90)
+    for k in range(N): g=g.difference(R_(box(s0,-pr-.15,99,pr+.15).union(Point(s0,0).buffer(pr+.15)),2*pi*k/N+pi/N))
+    for k in range(1,N): g=g.difference(R_(Point(D,0).buffer(rl+.18,quad_segs=90),2*pi*k/N))
+    g=biggest(g).buffer(-.75).buffer(.75)
+    # locking hub of the driver: full circle minus the sweep of the star while the pin is in a slot
+    h=Point(0,0).buffer(rl,quad_segs=120); sw=[]
+    for i in range(-300,301):
+        a=i/300*(pi/2-pi/N); b=atan2(r*sin(a),D-r*cos(a)); sw.append(R_(A.translate(R_(g.buffer(.1),pi/N*0+0*b),0,0),0) if False else R_(A.translate(R_(g.buffer(.12),b+pi+pi/N),D,0),-(-a)) )
+    # driver at (0,0), star at (D,0); driver angle a (pin at angle a seen from the driver), star turned by -b
+    sw=[]
+    for i in range(-300,301):
+        a=i/300*(pi/2-pi/N); b=atan2(r*sin(a),D-r*cos(a)); sw.append(R_(A.translate(R_(g.buffer(.12),pi-pi/N*(2*2-1)-b),D,0),-a))
+    h=biggest(h.difference(unary_union(sw))).buffer(-.2).buffer(.2); print(n,'star',round(g.area),'hub',round(h.area)); out[n]=dict(b=rd(g),h=rd(h),r=round(r,4),Rb=round(Rb,3),rl=round(rl,3))
+def x_gen(): geneva(212,5,60,3.4); geneva(215,6,60,3)
+def x_mut216():
+    # wheel at (0,0) turns clockwise by phi; pinion 14 teeth stands at (0,-34)
+    m,Ze,Zi,Zp,n,D=2,20,48,14,12,34; P=gearpoly(Zp,m,back=-.02); E=n*2*pi/Ze; I=n*2*pi/Zi; g=(2*pi-E-I)/2; rE,rI=Ze/Zp,Zi/Zp
+    def pin(u): 
+        u=u%(2*pi)
+        return (u*rE if u<E else E*rE if u<E+g else E*rE-(u-E-g)*rI if u<E+g+I else 0)+pi/2
+    def sector(r0,r1,a0,a1): 
+        t=np.linspace(a0,a1,90); return Polygon([(r1*cos(x),r1*sin(x)) for x in t]+[(r0*cos(x),r0*sin(x)) for x in t[::-1]])
+    N=3600; sw=unary_union([R_(A.translate(R_(P.buffer(.1),pin(2*pi*i/N)),0,-D),2*pi*i/N) for i in range(N)])
+    Re,Ri=Ze*m/2,Zi*m/2; a=-pi/2
+    ext=Point(0,0).buffer(Re-1.3*m,quad_segs=60).union(sector(5,Re+m*.95,a,a+E)).difference(sw).buffer(-.12).buffer(.12)
+    b=a+E+g; ring=sector(Ri-.85*m,Ri+1.3*m+3,b,b+I).difference(sw); hole=Point(0,0).buffer(Ri+1.3*m,quad_segs=120); hole=hole.difference(biggest(ring.union(Point(0,0).buffer(Ri+1.3*m+6).difference(hole))).buffer(-.12).buffer(.12))
+    ext=biggest(ext); hole=biggest(hole)
+    def play(u):
+        q=[]; W=R_(ext,-u); H=R_(hole,-u)
+        for sg in(1,-1):
+            d=0
+            while d<.45:
+                p=A.translate(R_(P,pin(u)+sg*d),0,-D)
+                if W.intersection(p).area>.03 or p.difference(H).area>.03: break
+                d+=.01
+            q.append(round(degrees(d),1))
+        return q
+    print(216,[(round(degrees(u)),play(u)) for u in np.linspace(0,2*pi,49)]); out[216]=dict(e=rd(ext),r=rd(hole),p=rd(P))
+out[214]=dict(a=rd(gearpoly(15,8/3,back=.03)),b=rd(gearpoly(12,8/3,back=.03)))
+def x_rel218():
+    # release cam: H=(0,0), cam shaft at O; everything as in the simulation
+    O=(-38,-40); rq,rt=37,41; aq,at_=radians(160),radians(211); km=radians(9.5); sm=lambda u:(1-cos(pi*u))/2
+    def law(t):
+        t=degrees(t)%360
+        if t<80: return -30*sm(t/80),0
+        if t<220: return -30+60*sm((t-80)/140),0
+        if t<248: return 30,sm((t-220)/28)
+        if t<328: return 30-30*sm((t-248)/80),1
+        return 0,1-sm((t-328)/32)
+    q0=(rq*cos(aq),rq*sin(aq)); ch=[(37+4*i/8-0,160+51*i/8) for i in range(9)]; ch=[(r*cos(radians(a))-q0[0],r*sin(radians(a))-q0[1]) for r,a in ch]; tail=LineString(ch).buffer(4.03,quad_segs=16).union(Point(0,0).buffer(7.25)); path=[]
+    N=1440; sw=[]; pose=[]
+    for i in range(N):
+        t=2*pi*i/N; l,k=law(t); l=radians(l); Q=(rq*cos(aq+l),rq*sin(aq+l)); T=(rt*cos(at_)-rq*cos(aq),rt*sin(at_)-rq*sin(aq)); a=l+k*km; T=(Q[0]+T[0]*cos(a)-T[1]*sin(a),Q[1]+T[0]*sin(a)+T[1]*cos(a))
+        sw.append(R_(A.translate(R_(tail,a),Q[0]-O[0],Q[1]-O[1]),t)); pose.append((degrees(t),k,sw[-1])); S_=(42*sin(l)-O[0],-42*cos(l)-O[1]); path.append((S_[0]*cos(t)-S_[1]*sin(t),S_[0]*sin(t)+S_[1]*cos(t)))
+    b=Point(0,0).buffer(21,quad_segs=90).difference(unary_union(sw)); b=biggest(b).buffer(-.8).buffer(.8); ds=[hypot(*q) for q in b.exterior.coords]; print(218,'release cam radius',round(min(ds),1),round(max(ds),1)); print('  gap while lifted',[(round(t),round(b.distance(g),2)) for t,k,g in pose[::16] if k>.05]); gr=Polygon(path).exterior.buffer(4.2,quad_segs=16); out[218]=dict(r=rd(b),o=rd(Polygon(gr.exterior)),i=rd(biggest(Polygon(gr.interiors[0]))))
 cam205(); pin208(); ell209()
 for f in [v for k,v in list(globals().items()) if k.startswith('x_')]: f()
 open(H+'/../../src/sims_dy_shapes3.js','w').write('/* generated by cad/gen/shapes3.py */\nObject.assign(SHAPES,'+json.dumps(out,separators=(',',':'))+');\n')
