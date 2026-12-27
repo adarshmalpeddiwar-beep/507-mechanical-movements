@@ -79,3 +79,9 @@ fix them with attention to detail, and give EVERY mechanism a 3D-printable model
 - `KIN.reg3` keeps the replaced version in MB.OLD, which old CAD chunks read, so chunks need no editing when a movement is replaced.
 - Page links carry ?v=hash (window.SITE_V); a missing 3D file reloads the page once (cad_view.js `lost`).
 - Site size: cad/ is 273 MB for 150 movements, so about 900 MB for 507. GitHub Pages allows about 1 GB: slim the zips (or move them to Releases) before the end.
+
+## 151–200 (batches 16–20)
+- Drawings: `src/sims_dz18…26.js`; models: `cad/gen/models_151.py, 161, 171, 191`. `build.py` imports the newest models file.
+- 191–194, 196, 197 use outlines cut by `cad/gen/shapes2.py` → `src/sims_dy_shapes2.js`. After changing their geometry: `src/build.py`, `shapes2.py`, `src/build.py`.
+- New helpers: `KIN.gov` (governors), `FX.bcrank/fcrank` (crank behind/in front), `FX.chain`, `FX.annulus`, `FX.settle`, `linkMotion`, `handGear`, `gabRod`, `mangle`.
+- Next: 201.
