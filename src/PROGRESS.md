@@ -85,3 +85,12 @@ fix them with attention to detail, and give EVERY mechanism a 3D-printable model
 - 191–194, 196, 197 use outlines cut by `cad/gen/shapes2.py` → `src/sims_dy_shapes2.js`. After changing their geometry: `src/build.py`, `shapes2.py`, `src/build.py`.
 - New helpers: `KIN.gov` (governors), `FX.bcrank/fcrank` (crank behind/in front), `FX.chain`, `FX.annulus`, `FX.settle`, `linkMotion`, `handGear`, `gabRod`, `mangle`.
 - Next: 201.
+
+## 201–300 (batches 21–30)
+- Drawings: `src/sims_dz27…36.js` (ten each); models: `cad/gen/models_201.py … models_291.py`. `build.py` imports the newest models file as M61.
+- Outlines cut by sweeping: `cad/gen/shapes3.py` → `src/sims_dy_shapes3.js` (functions named `x_…` are called by themselves).
+- New helpers: `FX.esc` (wheel pressed against a swinging part, real contact), `FX.strap`, `KIN.chainM`, `FX.offs` (outline moved sideways), `escSim`, `twoPal`, `barP` in dz36; `strip()` in models_281 (spring strips as print files), belts of kind `ribbon` for flat springs.
+- Escapement shapes 288–300 were found by searching for pallets that pass exactly one half tooth at each swing without jamming; changing one number usually breaks them.
+- Repeated part names get a file suffix; guide keepers are matched by size.
+- Departures from Brown, all named in the texts or read-outs: 214 (15 and 12 teeth), 218 (12 notches), 226 (three turns, not two), 264 (30 and 31 teeth), 292 (8 + 8 studs), 298 (bevel gears for the contrate wheel).
+- Next: 301.
