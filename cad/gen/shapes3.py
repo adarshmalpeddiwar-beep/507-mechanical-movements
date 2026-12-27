@@ -141,6 +141,62 @@ def x_rel218():
         t=2*pi*i/N; l,k=law(t); l=radians(l); Q=(rq*cos(aq+l),rq*sin(aq+l)); T=(rt*cos(at_)-rq*cos(aq),rt*sin(at_)-rq*sin(aq)); a=l+k*km; T=(Q[0]+T[0]*cos(a)-T[1]*sin(a),Q[1]+T[0]*sin(a)+T[1]*cos(a))
         sw.append(R_(A.translate(R_(tail,a),Q[0]-O[0],Q[1]-O[1]),t)); pose.append((degrees(t),k,sw[-1])); S_=(42*sin(l)-O[0],-42*cos(l)-O[1]); path.append((S_[0]*cos(t)-S_[1]*sin(t),S_[0]*sin(t)+S_[1]*cos(t)))
     b=Point(0,0).buffer(21,quad_segs=90).difference(unary_union(sw)); b=biggest(b).buffer(-.8).buffer(.8); ds=[hypot(*q) for q in b.exterior.coords]; print(218,'release cam radius',round(min(ds),1),round(max(ds),1)); print('  gap while lifted',[(round(t),round(b.distance(g),2)) for t,k,g in pose[::16] if k>.05]); gr=Polygon(path).exterior.buffer(4.2,quad_segs=16); out[218]=dict(r=rd(b),o=rd(Polygon(gr.exterior)),i=rd(biggest(Polygon(gr.interiors[0]))))
+def mkcurve(f,Z,m,n=2400):
+    P=np.array([(f(t)*cos(t),f(t)*sin(t)) for t in np.linspace(0,2*pi,n,endpoint=False)]); L=np.linalg.norm(np.roll(P,-1,0)-P,axis=1).sum(); P*=Z*pi*m/L; d=np.linalg.norm(np.roll(P,-1,0)-P,axis=1); return dict(pts=P.tolist(),A=[0]+np.cumsum(d).tolist(),L=float(d.sum()))
+def ellr(a,b,e):
+    # radius of an ellipse seen from a point e off its middle on the long axis (long end at angle 0)
+    def f(t): A_=cos(t)**2/a**2+sin(t)**2/b**2; B_=-e*cos(t)/a**2; C_=e*e/a**2-1; return (-B_+sqrt(B_*B_-A_*C_))/A_
+    return f
+def x_ell221():
+    c=mkcurve(ellr(27.5,20,7),24,2); g=biggest(rack_cut(c,24,2)); o=Polygon(c['pts']); q=o.buffer(12,quad_segs=48).exterior.buffer(4.2,quad_segs=16); rs=[hypot(*p) for p in o.buffer(12).exterior.coords]; print(221,'pinion centre from',round(min(rs),1),'to',round(max(rs),1))
+    out[221]=dict(c=rd(g),o=rd(Polygon(q.exterior)),i=rd(biggest(Polygon(q.interiors[0]))),p=rd(o.buffer(12+4.2+3.4,quad_segs=48)))
+def x_sec223():
+    U=[(16,8,32),(24,6,24),(32,8,16)]; m=2; D=48; u0=v0=0; seg=[]
+    for a,n,b in U: seg.append((a,n,b,u0,u0+n*2*pi/a,v0,v0+n*2*pi/b)); u0+=n*2*pi/a; v0+=n*2*pi/b
+    print(223,'sums',round(degrees(u0),3),round(degrees(v0),3))
+    def low(u):
+        for a,n,b,p,q,r,s in seg:
+            if p<=u<=q+1e-9: return r+(u-p)*a/b
+    wed=lambda a0,a1,R=70: Polygon([(0,0)]+[(R*cos(t),R*sin(t)) for t in np.linspace(a0,a1,60)]); N=2880; up=[];lo=[]
+    for a,n,b,p,q,r,s in seg:
+        st=2*pi/a; G_=R_(gearpoly(a,m,back=.02),-pi/2+p+st/2); up.append(biggest(G_.intersection(wed(-pi/2+p,-pi/2+q)).union(Point(0,0).buffer(11.6))))
+    for (a,n,b,p,q,r,s),g in zip(seg,up):
+        e=.55*2*pi/b; bl=Point(0,0).buffer(b*m/2+m*.98,quad_segs=90).intersection(wed(pi/2-s-e,pi/2-r+e)).union(Point(0,0).buffer(11.6)); sw=unary_union([R_(A.translate(R_(g.buffer(.09),-2*pi*i/N),0,D),-low(2*pi*i/N)) for i in range(N)]); lo.append(biggest(biggest(bl.difference(sw)).buffer(-.12).buffer(.12)))
+    def play(u):
+        q=[]; v=low(u%(2*pi))
+        for sg in(1,-1):
+            d=0
+            while d<.4 and all(R_(l,v+sg*d).intersection(A.translate(R_(g,-u),0,D)).area<.03 for g,l in zip(up,lo)): d+=.01
+            q.append(round(degrees(d),1))
+        return q
+    print('  play',[(round(degrees(u)),*play(u)) for u in np.linspace(0,2*pi,41)[:-1]]); out[223]=dict(u0=rd(up[0]),u1=rd(up[1]),u2=rd(up[2]),l0=rd(lo[0]),l1=rd(lo[1]),l2=rd(lo[2]))
+def x_exp224():
+    # curved slots: stud radius 20 -> 34 while the wheel turns 75 degrees
+    pts=[(20+14*k/40,-radians(75)*k/40) for k in range(41)]; c=LineString([(r*cos(a),r*sin(a)) for r,a in pts]); out[224]=dict(s=rd(c.buffer(3.2,quad_segs=16)))
+def chain(z,k,p):
+    Rp=p/2/sin(pi/z); C=k*p; st=2*pi/z; N=z+2*k
+    def pos(M,f):
+        M=M%N; t=-pi/z+st*f
+        if M<=z//2: a=t+M*st; return Rp*cos(a),Rp*sin(a)
+        if M<z//2+k: return -Rp*cos(t),-Rp*sin(t)-(M-z//2)*p
+        if M<=z+k: a=t+(M-k)*st; return Rp*cos(a),Rp*sin(a)-C
+        return Rp*cos(t),Rp*sin(t)-C+(M-z-k)*p
+    return Rp,C,st,N,pos
+def chainwheel(z,k,p,link,par,R):
+    # link(x along the link, y inwards) as a polygon; par: which links count (0 even, 1 odd, None all); profile of the wheel round the top centre
+    Rp,C,st,N,pos=chain(z,k,p); cut=[]; n=60
+    for i in range(2*n):
+        t=i/n; T=int(floor(t)); f=t-T
+        for l in range(-3,z//2+4):
+            if par is not None and (l-T)%2!=par: continue
+            a,b=pos(l,f),pos(l+1,f); an=atan2(b[1]-a[1],b[0]-a[0]); cut.append(R_(A.translate(R_(link,an),*a),-st*t))
+    cut=unary_union(cut); full=unary_union([R_(cut,2*st*j) for j in range(z//2)]) if par is not None else unary_union([R_(cut,st*j) for j in range(z)])
+    return biggest(Point(0,0).buffer(R,quad_segs=90).difference(full))
+def x_chains():
+    cap_=lambda p,r:LineString([(0,0),(p,0)]).buffer(r,quad_segs=24)
+    g=chainwheel(12,6,16,cap_(16,4.6),1,45); g=g.intersection(unary_union([R_(Polygon([(0,-60),(28,-8),(45.2,-1.3),(45.2,1.3),(28,8),(0,60)]),j*pi/3) for j in range(6)]).union(Point(0,0).buffer(28))); out[227]=dict(w=rd(biggest(g).buffer(-.3).buffer(.3)))
+    g=chainwheel(12,5,18,unary_union([Point(0,0).buffer(3.75),Point(18,0).buffer(3.75)]),None,43); out[228]=dict(w=rd(biggest(g.intersection(Point(0,0).buffer(30).union(unary_union([R_(Polygon([(20,-7),(43,-1),(43,1),(20,7)]),j*pi/6) for j in range(12)])))).buffer(-.3).buffer(.3)))
+    lk=cap_(20,5).union(Polygon([(6,4),(14,4),(10.6,10.6),(9.4,10.6)])).buffer(.2); out[229]=dict(w=rd(chainwheel(12,4,20,lk,None,34.5).buffer(-.2).buffer(.2)))
 cam205(); pin208(); ell209()
 for f in [v for k,v in list(globals().items()) if k.startswith('x_')]: f()
 open(H+'/../../src/sims_dy_shapes3.js','w').write('/* generated by cad/gen/shapes3.py */\nObject.assign(SHAPES,'+json.dumps(out,separators=(',',':'))+');\n')
