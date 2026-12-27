@@ -20,7 +20,7 @@ for(const n of [209,429]){const sim=window.MB.OLD[n];if(!sim)continue;sim.ensure
     parts:[{id:'a',name:'Driving gear',role:'driver',layer:0,shape:pxPoly(tc(sim.pcA,0)),bosses:[[sim.pcA.P[0][0]*0.5,0,14,3.5]]},{id:'b',name:'Driven gear',role:'driven',layer:0,shape:pxPoly(tc(sim.pcB,sim.phB))}],
     ground:[[F1[0],F1[1],0,0],[F2[0],F2[1],0,0]],pose:g=>({a:[F1[0],F1[1],g.phi],b:[F2[0],F2[1],PI+g.a2]}),drive:'Turn the knob on the orange gear and watch the blue one speed up and slow down.'});}
 /* 35 elliptical gear, pinion on a slide kept in mesh by a rubber band; 221/201/222 swing-arm versions */
-for(const n of [221,201,222]){const sim=window.MB.OLD[n];if(!sim)continue;const pc=sim.pc(),Rp=sim.Rp,F=sim.F,slot=n===35,tc=window.MB.toothedCurve;
+for(const n of [221,222]){const sim=window.MB.OLD[n];if(!sim||!sim.pc)continue;const pc=sim.pc(),Rp=sim.Rp,F=sim.F,slot=n===35,tc=window.MB.toothedCurve;
   const R0=PK.runner(n);const g0=R0.at(0);const Q=sim.Q||[F[0]+200,F[1]-215];
   PK.def(n,{S:0.3,summary:slot?'An elliptical gear on a pin drives a 12-tooth pinion whose pin rides in a slide. A rubber band pulls the slide toward the gear, so the pinion follows the changing radius and stays in mesh; its speed rises and falls twice a turn.':'An irregular gear drives a pinion carried on a swinging arm. The arm lets the pinion follow the changing radius, and the pinion speeds up and slows down as it goes.',
     parts:[{id:'a',name:'Driving gear',role:'driver',layer:1,shape:pxPoly(tc(pc,0)),bosses:[[-30,0,14,3.5]]},{id:'p',name:'Pinion, 12 teeth',role:'driven',layer:1,shape:S=>S.gear(Rp,12)},
