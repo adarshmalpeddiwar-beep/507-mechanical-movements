@@ -94,7 +94,7 @@ def flatmodel(n,extra=None,make={},post=None,xs=()):
         if L not in by: by[L]=f'ax{len(by)}' if by else 'ax'; m.part(by[L],f'Axle, {L:g} mm',axle(L),'steel',note=BOLT)
         m.put(by[L],Fq(a['x'],Y0+T,a['z']))
         if not a.get('nocap'): m.put('cap',Fq(a['x'],Y0-a['top']-(6.3 if cr else .1),a['z']))
-    m.pins=getattr(m,'pins',set())|{q['id'] for q in F['parts'] if q.get('caps') or q.get('grip')}
+    m.pins=getattr(m,'pins',set())|{'sh'}|{q['id'] for q in F['parts'] if q.get('caps') or q.get('grip')}
     if post: post(m,F)
     m.steps=F['steps']; m.hw=F.get('hw',[]); m.phis=F.get('phis') or [0,.4,.9,1.4,1.9,2.4,2.9,3.4,3.9,4.4,4.9,5.4,5.9,6.4]; return m
 def slw(s): return [x for i in range(0,len(s),4) for x in (s[i],s[i+1],-s[i+2] if s[i+2] else 0,s[i+3])]

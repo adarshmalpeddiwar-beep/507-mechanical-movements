@@ -30,7 +30,7 @@ def drill(s,e,y,z): # two bolt holes along y, each with a pocket for the bolt he
     for t in(0,1): s-=Rot(0,0,180*t)*(Pos(e,y,z)*(Rot(90,0,0)*(cyl(8.3/2,99,-1)+Rot(0,0,90)*hexa(13.15,4.3)+Rot(0,0,90)*hexa(13.15,2,-1.99))))
     return s
 def slv(G,gp=4,nk=26): # block on top, neck between two flanges below; printed upright, the undersides of the flanges are cones
-    q=[(0,-nk-gp-4),(13,-nk-gp-4),(13,-nk-gp),(8.4,-nk-gp),(8.4,-nk+gp-0.0),(13,-nk+gp),(13,-nk+gp+4),(8.4,-nk+gp+4),(8.4,-8),(0,-8)]
+    q=[(0,-nk-gp-4.6),(13,-nk-gp-4.6),(13,-nk-gp-2.6),(10.4,-nk-gp),(8.4,-nk-gp),(8.4,-nk+gp),(13,-nk+gp),(13,-nk+gp+3),(8.4,-nk+gp+7.6),(8.4,-8),(0,-8)]
     return drill(soft(box(-20,20,-13,13,-8,8),.8)+rev(q+[(0,-7)] if False else q),G['e'],13,0)
 def sidefr(m,G,ztop,arms,holes,bw,x0,x1,n,socks=(),peds=(),bh=((0,0,8.3),),yb=(-44,44)):
     """side plate on the left with slots for the arms, and the base"""
@@ -48,7 +48,7 @@ def m161(n=161):
     bp=extrude(hull2([(0,zl,12),(-10,152,5),(10,152,5)]),T); bp=soft(bp,.8)&box(-99,99,146.1,300,-1,20); bp=bp+box(-9,9,138.1,147,0,T)-cyl(HOLE/2,20,-1,0,zl); m.part('bp','Bearing plate',Pos(0,-138.1,0)*bp,note='its tab stands in the top arm'); m.put('bp',RIGHT(xb,0,138.1)); level(m,G,zl,'h',1,24)
     h=10; m.part('ga','Mitre wheel on the level shaft',bevel(R,Z,mo,7,h,'d'),'driver',tol=(.06,.4)); m.put('ga',RIGHT(-R-h,0,zl),'h'); hb=zl-R-146.3; m.part('gb','Mitre wheel on the spindle',bvl(R,Z,mo,7,hb),'driven',tol=(.06,.4)); m.put('gb',UP(0,0,146.3),'s')
     m.part('sp','Spindle',shaft(zl-R*.88-R*0-7),'steel',note=ROD); m.put('sp',UP(0,0,7),'s',P=SHAFT_P); m.put('cap',DOWN(0,0,137.7),'s',-1); head(m,G); balls(m,G)
-    s=slv(G)-cyl(HOLE/2,99,-60); m.part('sl','Slide',Pos(0,0,34)*s,'driven',note='print it neck down; it must slide freely on the spindle'); addp(m,'sl',UP(0,0,-34),sl=['zs',0,0,1],parent='sp')
+    s=slv(G)-cyl(HOLE/2,99,-60); m.part('sl','Slide',Pos(0,0,8)*(Rot(180,0,0)*s),'driven',note='print it block down; it must slide freely on the spindle'); addp(m,'sl',DOWN(0,0,8),sl=['zs',0,0,1],parent='sp')
     lever_(m,F,G['k'],T); m.phis=[0,3,6,9,12,15,18.5,22,26,30,34]
     m.hw=['One M4 screw, 12 to 16 mm long, with a nut, to join fork and lever (or glue).','Steel shot, coins or modelling clay make the balls heavier and the governor livelier.']
     m.steps=['Press the top arm into the side plate and both into the base. Stand the bearing plate in the slot of the top arm.','Thread the slide on the spindle, neck down, then the cross-head on the flat, with a collar on each side. Bolt an arm to each face of the cross-head and join arm and slide with the links.','Set the spindle in the base and through the top arm, add a collar below the arm and the mitre wheel above it.','Pass the level shaft through the side plate and the bearing plate, add collars, mitre wheel and crank.','Lay the fork round the neck of the slide and bolt the lever to its standard. Turn the crank faster: the balls fly out and the valve rod goes down.']; return m
@@ -82,7 +82,7 @@ def m163():
     m.part('sp','Spindle',shaft(212.5-6.4-.2),'steel',note=ROD); m.put('sp',UP(0,0,6.4),'s',P=SHAFT_P); crk(m,lambda q:UP(0,0,196.4+q),'s',24,1); head(m,G); m.put('cap',UP(0,0,180.6),'s'); balls(m,G)
     m.part('pf','Fast pulley',fpul(R,13.6,'d'),'driver',note='two alike, fixed on the spindle'); m.part('pl','Loose pulley',fpul(R,13.6,'round'),'link',note='turns freely on the spindle'); m.put('pf',UP(0,0,zb-20.8),'s'); m.put('pf',UP(0,0,zb+7.2),'s'); m.put('pl',UP(0,0,zb-6.8),'lo'); m.put('cap',UP(0,0,zb+21.2),'s')
     m.part('dr','Wide drum of the gate shaft',fpul(Rd,Ld,'round'),'driven'); m.put('dr',UP(xd,0,zb-22),'d'); La=round(zb+22+.2+7.7,1); m.part('ad',f'Axle of the drum, {La:g} mm',axle(La),'steel',note=BOLTN); m.put('ad',UP(xd,0,0)); m.put('cap',UP(xd,0,zb+22.3))
-    s=slv(G,gp,nk)-cyl(HOLE/2,99,-60); q=nk+gp+4; m.part('sl','Slide',Pos(0,0,q)*s,'driven',note='print it neck down; it must slide freely on the spindle'); addp(m,'sl',UP(0,0,-q),sl=['zs',0,0,1],parent='sp')
+    s=slv(G,gp,nk)-cyl(HOLE/2,99,-60); q=nk+gp+4; m.part('sl','Slide',Pos(0,0,8)*(Rot(180,0,0)*s),'driven',note='print it block down; it must slide freely on the spindle'); addp(m,'sl',DOWN(0,0,8),sl=['zs',0,0,1],parent='sp')
     m.part('ps','Fulcrum standard',plate(hull2([(-xf,zF,9),(-xf-3,8,6),(-xf+3,8,6)]),T,[(-xf,zF,8.3)],[],[],[(-xf,zF)],(-xf-9,-xf+9))); B=lambda x,y,z:fr((-1,0,0),FZ,FY,(x,y,z)); m.put('ps',B(0,yp,0)); m.part('ax','Axle',axle(T+.3+6+.2+7.6),'steel',note=BOLTN); m.put('ax',B(xf,yp,zF)); m.put('cap',B(xf,yp+T+.3+6+.2,zF))
     hz_=zb-zF; lv=extrude(hull2([(0,0,8),(-kk,0,6)]),6)+extrude(hull2([(-kk,0,6),(-kk,hz_,6)]),6)+extrude(hull2([(0,0,8),(xf,0,6)]),6)+extrude(hull2([(-kk,hz_+9,5.5),(-kk,hz_-9,5.5)]),6)-cyl(HOLE/2,20,-1)+cyl(3.5,6+10.5,0,xf,0)
     for t in(9,-9): lv+=cyl(3,6+7,0,-kk,hz_+t)
