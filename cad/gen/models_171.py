@@ -16,3 +16,14 @@ def m173():
     return flatmodel(173,make={'dk173':dk},post=post)
 def BP3(M): M=np.array(M,float); return Plane(origin=tuple(M[:3,3]),x_dir=tuple(M[:3,0]),z_dir=tuple(M[:3,2]))
 MODELS[173]=m173
+fl(181,182,183,184,186,187,188,189)
+def m190():
+    N=fr((0,0,1),(1,0,0),(0,1,0),(46,0,7))
+    mk=lambda F,q:solid(q['pr'])-Location(BP3(N))*threadsolid(5,3.6,4,40,1,.33,-20)
+    def post(m,F):
+        G=kin(190)['G']; P=G['P']; parent(m,'h',FRONT(P[0],Y0-4,P[1]),'t'); sc=cyl(3.4,4.2,-4)+threadsolid(5,3.6,4,56,1,0,0)
+        kn=Pos(0,0,56)*(soft(extrude(hull2([(0,0,11),(24,0,7.5)]),8),.8)+cyl(3.95,31,0,24,0)); m.part('sc','Screw with handle',Pos(0,0,0)*Rot(0,0,0)*(Pos(0,0,4)*(sc+kn)),'driver',note='print it upright with supports under the handle, or upside down with the pin cut off',tol=(.05,.3)) if False else None
+        m.part('sc','Clamp screw',Pos(0,0,4)*(sc+cyl(3.5,8.2,55.9)&box(-9,9,-9,9,-5,64)),'driver',note='print it standing, with a brim',tol=(.05,.3)); m.part('ha','Handle',soft(extrude(hull2([(0,0,11),(24,0,7.5)]),8),.8)-cyl(3.62,20,-1)+cyl(3.95,30.4,0,24,0),'driver',note='glued on the screw'); 'grip' in m.parts or m.part('grip','Grip',grip(),'small')
+        S=['me',0,1,0]; addp(m,'sc',N,'s',P=fr(FX,FY,FZ,(0,0,-4)),sl=S,parent='h'); addp(m,'ha',N,'s',P=fr(FX,FY,FZ,(0,0,56)),sl=S,parent='h'); addp(m,'grip',N,'s',P=fr(FX,FY,FZ,(24,0,64.4)),sl=S,parent='h'); addp(m,'cap',N,'s',P=fr(FX,FY,FZ,(24,0,79.2)),sl=S,parent='h'); m.pins=getattr(m,'pins',set())|{'ha'}
+    return flatmodel(190,make={'hd190':mk},post=post)
+MODELS[190]=m190
