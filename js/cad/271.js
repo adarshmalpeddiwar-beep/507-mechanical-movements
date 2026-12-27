@@ -116,11 +116,11 @@ for(const n of [234,293,298,299]){const sim=window.MB.OLD[n];if(!sim||!sim.G||!s
   read:(phi,g)=>`crown wheel ${((g.W||0)/TAU*G.N).toFixed(1)} teeth`,hardware:['A small weight on a cord round the crown wheel arbor to drive it.'],drive:'Swing the foliot (or balance) to and fro while the weight urges the crown wheel round.'});}
 
 /* ---------------- 271–287, 315–320 ---------------- */
-PK.Lib.grooveLeverModel(281,'A disk with a closed groove cut in its face, not quite concentric. A peg on the lever runs in the groove, so as the disk turns the lever swings to and fro, positively both ways.');
-PK.Lib.camFlatModel(286,'A curved toe on a rocking shaft lifts a valve rod: as the shaft rocks, the toe’s curved back rolls under the rod’s foot and raises it, and lets it down again.');
-PK.Lib.crankSlideModel(279,'A crank works a slotted cross-head; the crank pin carries a sliding box in the slot. Brown’s pin can be set nearer or farther from the centre to change the stroke.');
-PK.Lib.govModel(274,'A flyball governor whose balls are guided: as the spindle speeds up the balls fly out and lift the sleeve on the spindle.');
-PK.Lib.govModel(287,'A spring governor: springs, not the balls’ weight, resist their flying out, so it works in any position.');
+if(0)PK.Lib.grooveLeverModel(281,'A disk with a closed groove cut in its face, not quite concentric. A peg on the lever runs in the groove, so as the disk turns the lever swings to and fro, positively both ways.');
+if(0)PK.Lib.camFlatModel(286,'A curved toe on a rocking shaft lifts a valve rod: as the shaft rocks, the toe’s curved back rolls under the rod’s foot and raises it, and lets it down again.');
+if(0)PK.Lib.crankSlideModel(279,'A crank works a slotted cross-head; the crank pin carries a sliding box in the slot. Brown’s pin can be set nearer or farther from the centre to change the stroke.');
+if(0)PK.Lib.govModel(274,'A flyball governor whose balls are guided: as the spindle speeds up the balls fly out and lift the sleeve on the spindle.');
+if(0)PK.Lib.govModel(287,'A spring governor: springs, not the balls’ weight, resist their flying out, so it works in any position.');
 
 /* 271 rocking lever with two pawls drives a ratchet bar on both strokes */
 {const sim=window.MB.OLD[271],Pv=sim.Pv,arm=sim.arm,p=sim.p,y=sim.yt+9,Lp=sim.Lp,S0=0.25;PK._S(S0);

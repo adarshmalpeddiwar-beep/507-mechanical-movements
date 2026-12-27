@@ -60,8 +60,8 @@ def flatmodel(n,extra=None,make={},post=None,xs=()):
     for i,g in enumerate(F.get('guides',[])): # keeper bridges the rails, two or four pegs hold it
         w=g['w']/2+5; L=g['L']; kp=box(-w,w,-L/2,L/2,0,3) if g.get('v') else box(-L/2,L/2,-w,w,0,3); kp=soft(kp,.5); 
         for x,z in pegs(dict(g,x=0,z=0)): kp+=cham(cyl(2,3+min(6.4,g['t']+2.6),0,x,z),[],.1)
-        id=f'kp{i}' if i else 'kp'; same=next((p for p in m.parts if p.startswith('kp') and abs(m.parts[p]['solid'].volume-kp.volume)<.01),None)
-        if not same: m.part(id,'Guide keeper',kp,note='print pegs up; it holds the slide on the frame'); same=id
+        id=f'kp{i}' if i else 'kp'; ky=(bool(g.get('v')),round(w,2),round(L,2),round(g['t'],2)); kk=m.__dict__.setdefault('_kp',{}); same=kk.get(ky)
+        if not same: m.part(id,'Guide keeper'+(f' {len(kk)+1}' if kk else ''),kp,note='print pegs up; it holds the slide on the frame'); same=id; kk[ky]=id
         m.put(same,fr((-1,0,0),FZ,FY,(g['x'],Y0-g['t']-.3-3,g['z'])))
     std_small(m)
     if F.get('crank'): m.part('crank','Crank arm',crank_hex(F['crank']['L']) if F['crank']['L']!=34 else crank_hex(),'driver',note='socket fits over the hexagon'); m.part('grip','Crank grip',grip(),'small',note='spins on the crank peg')

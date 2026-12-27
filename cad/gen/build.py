@@ -6,7 +6,7 @@ from build123d import export_step,Compound,Color,Location,Plane as BP,Vector
 from models_001 import MODELS,kin
 from models_011 import MODELS as M11
 from models_041 import MODELS as M41
-from models_261 import MODELS as M61
+from models_271 import MODELS as M61
 MODELS.update(M11); MODELS.update(M41); MODELS.update(M61)
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
 slug=lambda s:''.join(c if c.isalnum() else '-' for c in s.lower()).strip('-').replace('---','-').replace('--','-')
@@ -106,7 +106,7 @@ def run(n):
     for i in m.inst: qty[i['part']]+=0 if (i.get('show') or {}).get('never') else 1
     for k,p in m.parts.items():
         if p.get('hidden') : qty[k]=1
-        p['qty']=max(1,qty[k]); p['file']=f"{n:03d}-{slug(p['name'])}"
+        p['qty']=max(1,qty[k]); p['file']=f"{n:03d}-{slug(p['name'])}"; k_=sum(1 for o in m.parts.values() if o is not p and o.get('file')==p['file']); p['file']+=f'-{k_+1}' if k_ else ''
     os.makedirs(ROOT+'/cad',exist_ok=True); os.makedirs(ROOT+'/js/cad3',exist_ok=True)
     plates=pack([(p['name'],ms[k]) for k,p in m.parts.items() if p['mat']!='TPU' for _ in range(p['qty'])])
     title=m.title; L=[f'507 MECHANICAL MOVEMENTS - No. {n} - {title}','3D-printable working model','='*60,'','PRINTED PARTS (every file lies flat on the bed, ready to slice)']

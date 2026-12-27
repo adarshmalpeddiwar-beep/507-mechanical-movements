@@ -4,7 +4,7 @@ const U=PK.U,{Sh}=PK,L=PK.Lib;PK._S(0.3);
 const pxPoly=L.pxPoly;
 for(const [n,s] of [[117,'A cam turning between two friction rollers in a yoke works a steam-engine valve: the yoke slides straight, guided at both ends.'],[128,'Three wipers on the turning shaft push a rectangular frame first one way and then the other.'],[130,'A display of the cam that closes iron-plate shears: the cam lifts the long arm of the upper blade; its weight opens them again.'],
   [135,'The Paris Mint tappet eccentric: a triangular tappet on a disk moves the valve yoke across quickly and holds it still at each end of the stroke.'],[136,'A cam wheel with a shaped rim moves the rod resting on it; change the rim and you change the motion.'],[149,'A cam working a rod through its follower: uniform turning becomes an up-and-down stroke with a pause.'],[150,'Interchangeable valve cams: the throw of the cam under the follower sets the travel of the valve rod. Print the three cams and swap them.']])L.camFlatModel(n,s);
-L.linkModel(148,'A crank-and-rocker: the steadily turning gear carries a crank pin, and the link makes the crank on the larger gear swing to and fro.');
+if(0)L.linkModel(148,'A crank-and-rocker: the steadily turning gear carries a crank pin, and the link makes the crank on the larger gear swing to and fro.');
 for(const n of [156,157,268,203,210,220,172,350,363,273,282,401])L.linkModel(n,'A linkage printed straight from the simulation: every bar, slotted lever and block is a part, with printed pins at the joints. Turn the driving crank to see the motion.');
 /* ---------- 116 two racks in different planes, two loose pinions with opposed ratchets ---------- */
 {const sim=window.MB.OLD[116],O=[400,260],r=40;
