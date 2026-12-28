@@ -84,7 +84,7 @@ def cramp(n):
     G=kin(n)['G']; zt,zb,p,ro,rf,U=[G[q] for q in('zt','zb','p','ro','rf','U')]; m=Model(n,'Cramp drill with the feed-screw '+('opposite' if n==379 else 'round the spindle')); std_small(m); th=9 if n==379 else 13; Z=['u',0,0,1]
     m.part('base','Foot',base(-66,56,-36,36,[],f'507 · No. {n}')+box(-54.3,-25.7,-th-4.3,th+4.3,5,16)-box(-50.1,-29.9,-th-.1,th+.1,2,30)); m.put('base',I); fz=lambda s:s
     if n==379: arms=[(-31,16,zb-10,zb+10),(-31,14,zt-12,zt+14)]; top=zt+14
-    else: arms=[(-31,18,zb-10,zb+10),(-31,18,zt-20,zt+2)]; top=zt+14
+    else: arms=[(-31,18,zb-10,zb+10),(-31,18,zt-20,zt+2)]; top=zt+2
     o=box(-50,-30,-th,th,2.2,top)
     for a,b,c,d in arms: o=o+box(a,b,-th,th,c,d)
     if n==379: o=o-cyl(HOLE/2,60,zt-20)-Pos(0,0,0)*threadsolid(ro,rf,p,40,1,.33,zb-20)
