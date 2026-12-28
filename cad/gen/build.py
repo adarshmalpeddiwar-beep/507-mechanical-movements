@@ -106,12 +106,16 @@ def run(n):
     for i in m.inst: qty[i['part']]+=0 if (i.get('show') or {}).get('never') else 1
     for k,p in m.parts.items():
         if p.get('hidden') : qty[k]=1
-        p['qty']=max(1,qty[k]); p['file']=f"{n:03d}-{slug(p['name'])}"; k_=sum(1 for o in m.parts.values() if o is not p and o.get('file')==p['file']); p['file']+=f'-{k_+1}' if k_ else ''
+        p['qty']=max(1,qty[k]); p['file']=f"{n:03d}-{slug(p['name'])}"; k_=2; b_=p['file']
+        while any(o is not p and o.get('file')==p['file'] for o in m.parts.values()): p['file']=f'{b_}-{k_}'; k_+=1
+    sup=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'supports.json'))).get(str(n),[])
+    for p in m.parts.values():
+        if slug(p['name']) in sup and 'support' not in (p['note'] or ''): p['note']=(p['note']+'; ' if p['note'] else '')+'print with supports'
     os.makedirs(ROOT+'/cad',exist_ok=True); os.makedirs(ROOT+'/js/cad3',exist_ok=True)
     plates=pack([(p['name'],ms[k]) for k,p in m.parts.items() if p['mat']!='TPU' for _ in range(p['qty'])])
     title=m.title; L=[f'507 MECHANICAL MOVEMENTS - No. {n} - {title}','3D-printable working model','='*60,'','PRINTED PARTS (every file lies flat on the bed, ready to slice)']
     for k,p in m.parts.items(): e=ms[k].extents; L.append(f"  {p['file']}  x{p['qty']}  {p['mat']}  {e[0]:.0f} x {e[1]:.0f} x {e[2]:.0f} mm"+(f"  - {p['note']}" if p['note'] else ''))
-    L+=['','READY-MADE PLATES',f'  plates/plate-1.3mf ... {len(plates)} plate(s) for a 220 x 220 mm bed hold every PLA part in the right quantity.',*(['  Print the soft parts separately in TPU (95A).'] if any(p['mat']=='TPU' for p in m.parts.values()) else []),'','SETTINGS','  0.2 mm layers, 4 walls, 25 % infill, no supports.','  Axles and shafts: 100 % infill, or use M8 bolts / 8 mm rod.',*(['','YOU WILL ALSO NEED']+['  '+h for h in m.hw]+[''] if getattr(m,'hw',None) else []),'  Running holes are 0.6 mm over the axle. If one binds, clear it with an 8.5 mm drill.','','ASSEMBLY']+[f'  {i+1}. {s}' for i,s in enumerate(m.steps)]+['','step/ holds the same parts as editable CAD solids, and assembly.step the finished machine.','After Henry T. Brown, Five Hundred and Seven Mechanical Movements (1868). Model by @underdogbuilder.']
+    L+=['','READY-MADE PLATES',f'  plates/plate-1.3mf ... {len(plates)} plate(s) for a 220 x 220 mm bed hold every PLA part in the right quantity.',*(['  Print the soft parts separately in TPU (95A).'] if any(p['mat']=='TPU' for p in m.parts.values()) else []),'','SETTINGS','  0.2 mm layers, 4 walls, 25 % infill. Supports only where a note in the list asks for them.','  Axles and shafts: 100 % infill, or use M8 bolts / 8 mm rod.',*(['','YOU WILL ALSO NEED']+['  '+h for h in m.hw]+[''] if getattr(m,'hw',None) else []),'  Running holes are 0.6 mm over the axle. If one binds, clear it with an 8.5 mm drill.','','ASSEMBLY']+[f'  {i+1}. {s}' for i,s in enumerate(m.steps)]+['','step/ holds the same parts as editable CAD solids, and assembly.step the finished machine.','After Henry T. Brown, Five Hundred and Seven Mechanical Movements (1868). Model by @underdogbuilder.']
     with tempfile.TemporaryDirectory() as td, zipfile.ZipFile(f'{ROOT}/cad/{n:03d}.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
         z.writestr('README.txt','\r\n'.join(L)); z.writestr('LICENSE.txt','') if False else None
         for k,p in m.parts.items():

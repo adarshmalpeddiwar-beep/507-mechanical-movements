@@ -94,3 +94,10 @@ fix them with attention to detail, and give EVERY mechanism a 3D-printable model
 - Repeated part names get a file suffix; guide keepers are matched by size.
 - Departures from Brown, all named in the texts or read-outs: 214 (15 and 12 teeth), 218 (12 notches), 226 (three turns, not two), 264 (30 and 31 teeth), 292 (8 + 8 studs), 298 (bevel gears for the contrate wheel).
 - Next: 301.
+
+## 301–400 (batches 31–40)
+- Drawings: `src/sims_dz37…46.js`; models: `cad/gen/models_301.py … models_391.py` (newest imported in `build.py` as M61).
+- New helpers: `FX.lk` (linkages from joints), `FX.bwheel`, `FX.cc`, `FX.sect`, scene helpers in dz42/43 (FX_X, turn, coneD, crankD…), `FX.star` (pin groove round a centre, dz46); `fl` + `FM.lay` for flat instruments; `mesh_thr` (phase of screw in nut), `addp` (parts on parts).
+- 394: the teeth of the endless rack are the swept outline of the pinion; 396 was found by search (both impulses, no jam); 400: `G.rc`/`G.ed` are the two cams, cut for the real width of their followers.
+- Not test-printed. Small known overlaps: 371 co/pi 2.5 mm³, 373 spring 1.3 and 2.0, 391 spring 1.6, 302/309/317 < 1, 315 and 320 cord 3–11.
+- Next: 401. Slim cad/ before 507.
