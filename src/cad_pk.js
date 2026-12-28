@@ -1,3 +1,5 @@
+/* models of 301 and later read the earlier version of a replaced movement */
+if(window.MB&&!window.MB.SO)window.MB.SO=new Proxy({},{get:(_,n)=>(+n>300&&window.MB.OLD&&window.MB.OLD[n])||window.MB.SIMS[n]});
 /* ===== 507 Movements · planar kit: printable models driven by the 2D simulation's own kinematics =====
    A model is described in the simulation's canvas coordinates (px, y down). The kit converts to mm
    (x·S, −y·S), stacks parts in layers above a base plate, adds printed pins, caps and bosses,
@@ -66,7 +68,7 @@ const capMesh=()=>tubeSolid(CAPR,CAPB,0,CAPH,32);
 /* place a planar part: canvas pose [x,y,a] (px, rad) at height z (mm) */
 const place=(x,y,a,z)=>M4.mul(M4.T(x*S,-y*S,z),M4.Rz(-(a||0)));
 /* ---------- simulation runner (own copy of the sim state) ---------- */
-function runner(n,P){const base=window.MB&&window.MB.SIMS[n];if(!base)return null;const s=Object.create(base);s.P={};(base.params||[]).forEach(p=>s.P[p.id]=p.value);Object.assign(s.P,P||{});
+function runner(n,P){const base=window.MB&&window.MB.SO[n];if(!base)return null;const s=Object.create(base);s.P={};(base.params||[]).forEach(p=>s.P[p.id]=p.value);Object.assign(s.P,P||{});
   for(const k of Object.keys(base))if(Array.isArray(base[k])&&k!=='params')s[k]=base[k].slice();
   try{s.reset&&s.reset();}catch(e){}s.update(0);let last=0;
   return{sim:s,at(phi){const d=phi-last;if(Math.abs(d)>40){s.reset&&s.reset();last=0;return this.at(phi);}const k=Math.max(1,Math.ceil(Math.abs(d)/0.02));for(let i=1;i<=k;i++)s.update(last+d*i/k);last=phi;return s.g||s;}};}
@@ -232,7 +234,7 @@ PK.Lib=(()=>{const Sh=PK.Sh,PI=Math.PI,TAU=2*PI;
   function groovedPlate(outline,center,w,holes=[[0,0]]){const out=offsetLoop(center,w/2),inn=offsetLoop(center,-w/2),area=q=>{let a=0;for(let i=0;i<q.length;i++){const u=q[i],v=q[(i+1)%q.length];a+=u[0]*v[1]-v[0]*u[1];}return Math.abs(a);};const big=area(out)>area(inn)?out:inn,small=big===out?inn:out;
     const hin=holes.filter(h=>pip(h,small)),hout=holes.filter(h=>!pip(h,big)),H=hs=>hs.map(h=>Sh.hole(h[0],h[1],h[2]));return K.merge(PK.ext({o:outline,h:H(holes)},0,2.2),PK.ext({o:outline,h:[...H(hout),big]},2.2,PK.TH),PK.ext({o:small,h:H(hin)},2.2,PK.TH));}
   /* camFlat simulations: cam + flat-foot follower or yoke */
-  function camFlatModel(n,summary){const sim=window.MB.SIMS[n];if(!sim||!sim.shape)return;const sh=sim.shape(),O=[330,300];const yoke=/Yoke|Valve/.test(sim.outLabel||'');
+  function camFlatModel(n,summary){const sim=window.MB.SO[n];if(!sim||!sim.shape)return;const sh=sim.shape(),O=[330,300];const yoke=/Yoke|Valve/.test(sim.outLabel||'');
     const parts=[{id:'c',name:'Cam',role:'driver',layer:0,shape:pxPoly(sh),bosses:[[sh[0][0]*0.4,sh[0][1]*0.4,12,3.5]]}];
     if(yoke){let ext=0;for(let i=0;i<72;i++){const a=i/72*TAU;let mx=-1e9,mn=1e9;for(const [x,y] of sh){const X=x*Math.cos(a)-y*Math.sin(a);mx=Math.max(mx,X);mn=Math.min(mn,X);}ext=Math.max(ext,mx-mn);}
       const W=ext,Hh=Math.max(...sh.map(p=>Math.hypot(p[0],p[1])))+14;parts.push({id:'y',name:'Yoke with rods',role:'driven',layer:0,shape:S=>({o:[[-16,-Hh-16],[W+16,-Hh-16],[W+16,-16],[W+260,-16],[W+260,16],[W+16,16],[W+16,Hh+16],[-16,Hh+16],[-16,16],[-200,16],[-200,-16],[-16,-16]],h:[[[0,-Hh],[W,-Hh],[W,Hh],[0,Hh]]]})});
@@ -240,7 +242,7 @@ PK.Lib=(()=>{const Sh=PK.Sh,PI=Math.PI,TAU=2*PI;
     else{parts.push({id:'f',name:'Flat-foot follower rod',role:'driven',layer:0,shape:S=>({o:[[-60,0],[60,0],[60,-16],[8,-16],[8,-190],[-8,-190],[-8,-16],[-60,-16]],h:[]})});
       PK.def(n,{S:0.3,summary,parts,ground:[[O[0],O[1],0,0]],fixed:[{shape:S=>S.rect(10,40,O[0]-25,150),l1:0},{shape:S=>S.rect(10,40,O[0]+25,150),l1:0}],pose(g){return{c:[O[0],O[1],g.a],f:[O[0],O[1]-g.hy,0]};},drive:'Turn the cam by its knob; the follower rises and falls back.'});}}
   /* link() simulations: every bar, slotted bar, block and wheel becomes a printed part; joints get printed pins on the lowest part */
-  function linkModel(n,summary,opt={}){const sim=window.MB.SIMS[n];if(!sim||!sim.lo)return;const o=sim.lo,R=PK.runner(n);const P0=R.at(0.3).P;R.at(0);
+  function linkModel(n,summary,opt={}){const sim=window.MB.SO[n];if(!sim||!sim.lo)return;const o=sim.lo,R=PK.runner(n);const P0=R.at(0.3).P;R.at(0);
     const items=[];let L=0;const touch={};const add=(pt,layer,id,isRun)=>{(touch[pt]=touch[pt]||[]).push({layer,id,isRun});};
     if(o.wheel){const [c,r]=o.wheel;items.push({kind:'wheel',id:'w',c,r,layer:L});add(c,L,'w');L++;}
     for(const [i,b] of (o.bars||[]).entries()){const len=Math.hypot(P0[b[1]][0]-P0[b[0]][0],P0[b[1]][1]-P0[b[0]][1]);if(len<4)continue;items.push({kind:'bar',id:'b'+i,a:b[0],b:b[1],w:b[2]||10,len,layer:L});add(b[0],L,'b'+i);add(b[1],L,'b'+i);L++;}
@@ -263,14 +265,14 @@ PK.Lib=(()=>{const Sh=PK.Sh,PI=Math.PI,TAU=2*PI;
       pose(g){const P=g.P,out={};for(const it of items){if(it.kind==='wheel')out[it.id]=[P[it.c][0],P[it.c][1],g.phi*(o.speed||1)];else if(it.kind==='block')out[it.id]=[P[it.p][0],P[it.p][1],0];else out[it.id]=[P[it.a][0],P[it.a][1],Math.atan2(P[it.b][1]-P[it.a][1],P[it.b][0]-P[it.a][0])];}return out;},
       drive:opt.drive||'Turn the driving crank by its knob and follow the links.'});}
   /* groove-cam with swinging lever (grooveLever sims): disk with a blind groove, lever above with a peg down into it */
-  function grooveLeverModel(n,summary){const sim=window.MB.SIMS[n];if(!sim||!sim.o||!sim.o.r)return;const o=sim.o,O=[300,290],F=sim.F,Lv=sim.L,S0=0.3;PK._S(S0);
+  function grooveLeverModel(n,summary){const sim=window.MB.SO[n];if(!sim||!sim.o||!sim.o.r)return;const o=sim.o,O=[300,290],F=sim.F,Lv=sim.L,S0=0.3;PK._S(S0);
     const cen=[];for(let i=0;i<240;i++){const t=i/240*TAU,r=o.r(t);cen.push([r*Math.cos(t),r*Math.sin(t)]);}const Rmax=Math.max(...cen.map(p=>Math.hypot(p[0],p[1])))+22;
     const disk=groovedPlate(K.circle(Rmax,120),cen,(PK.PINR*2+0.8)/S0);const T=PK.TH,G=PK.GAP;
     const lever=K.merge(PK.ext({o:K.hull([...K.circle(14,24),...K.circle(10,24,Lv,0)]),h:[Sh.hole(0,0)]},0,T),K.cyl(PK.PINR-0.15,-(T+G)+2.5,0,20,Lv*S0,0));
     PK.def(n,{S:S0,summary,parts:[{id:'d',name:'Grooved disk',role:'driver',layer:0,mesh:disk,bosses:[]},{id:'l',name:'Lever with peg',role:'driven',layer:1,mesh:lever}],
       ground:[[O[0],O[1],0,0],[F[0],F[1],1,1]],pose(g){return{d:[O[0],O[1],g.phi],l:[F[0],F[1],g.ang]};},drive:'Turn the disk: the peg follows the groove and swings the lever.'});}
   /* crank and slide (crankSlide sims): crank disk, connecting rod or slotted yoke, guided slide */
-  function crankSlideModel(n,summary){const sim=window.MB.SIMS[n];if(!sim)return;const R=PK.runner(n);if(!R)return;const g0=R.at(0),O=sim.O,r=g0.r,Lr=g0.L,y=O[1],yoke=/yoke|slotx/.test(sim._kind||'')||Math.abs((R.at(1).x-R.at(1).pin[0])-Lr*0.5)<1;R.at(0);
+  function crankSlideModel(n,summary){const sim=window.MB.SO[n];if(!sim)return;const R=PK.runner(n);if(!R)return;const g0=R.at(0),O=sim.O,r=g0.r,Lr=g0.L,y=O[1],yoke=/yoke|slotx/.test(sim._kind||'')||Math.abs((R.at(1).x-R.at(1).pin[0])-Lr*0.5)<1;R.at(0);
     const parts=[{id:'c',name:'Crank disk',role:'driver',layer:0,shape:Sh.disk(r+30,[[0,0]],72),pins:[[r,0,1]]}],fixed=[];
     if(yoke){parts.push({id:'y',name:'Slotted yoke with rod',role:'driven',layer:1,shape:{o:[[-16,-r-30],[16,-r-30],[16,-12],[330,-12],[330,12],[16,12],[16,r+30],[-16,r+30]],h:[Sh.slotPts(0,-r-8,0,r+8,(PK.PINR*2+0.6)/PK.S)]}});
       fixed.push({shape:S=>S.rect(240,8,O[0]+Lr*0.5+200,y-22),l1:1},{shape:S=>S.rect(240,8,O[0]+Lr*0.5+200,y+22),l1:1});}
@@ -285,7 +287,7 @@ PK.Lib=(()=>{const Sh=PK.Sh,PI=Math.PI,TAU=2*PI;
         if(sim._kind==='roller'){const a=-(g.x-O[0])/10;o.ro=[[g.x-16,y-18,a],[g.x+16,y-18,a],[g.x-16,y+18,-a],[g.x+16,y+18,-a]];}}return o;},
       drive:'Turn the crank disk by its pin.'});}
   /* flyball governor (gov sims) */
-  function govModel(n,summary){const sim=window.MB.SIMS[n];if(!sim)return;const U=PK.U,Lg=(sim.L||120)*0.25,top=U.BT+70;
+  function govModel(n,summary){const sim=window.MB.SO[n];if(!sim)return;const U=PK.U,Lg=(sim.L||120)*0.25,top=U.BT+70;
     PK.defS(n,{summary,cam:{yaw:0.5,pitch:0.25},params:sim.params,base:()=>[U.plate(-30,-30,30,30),U.post(0,0,U.BT+20,U.BT+5)],
       parts:[{id:'sp',name:'Spindle',role:'driver',mesh:K.merge(K.cyl(2.5,0,top-U.BT+8,20),K.box(16,6,top-U.BT-4,top-U.BT+2))},{id:'arm',name:'Ball arm',role:'link',qty:2,mesh:K.merge(K.box(4,4,0,Lg),K.lathe([[0.01,Lg-5],[6,Lg-3],[6,Lg+3],[0.01,Lg+5]],24))},{id:'sl',name:'Sliding sleeve',role:'driven',mesh:K.tubeSolid(6,2.8,0,8,32)}],
       pose(phi,g){const th=g.th||0.5,out={sp:K.M4.mul(K.M4.T(0,0,U.BT+5),K.M4.Rz(phi)),arm:[],sl:K.M4.mul(K.M4.T(0,0,top-Lg*Math.cos(th)-14),K.M4.Rz(phi))};for(const s of [0,PI]){const a=phi+s,d=[Math.sin(th)*Math.cos(a),Math.sin(th)*Math.sin(a),-Math.cos(th)];out.arm.push(U.at([6*Math.cos(a),6*Math.sin(a),top],d,0));}return out;},

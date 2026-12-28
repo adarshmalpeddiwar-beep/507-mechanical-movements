@@ -96,6 +96,12 @@ def flatmodel(n,extra=None,make={},post=None,xs=()):
         if not a.get('nocap'): m.put('cap',Fq(a['x'],Y0-a['top']-(6.3 if cr else .1),a['z']))
     m.pins=getattr(m,'pins',set())|{'sh'}|{q['id'] for q in F['parts'] if q.get('caps') or q.get('grip')}
     if post: post(m,F)
+    if F.get('lay'): # an instrument that lies on a table: turn everything down by a quarter
+        R=np.array([[1,0,0,0],[0,0,1,-F['lay']['z']],[0,-1,0,Y0+4.6],[0,0,0,1.]]); m.inst=[i for i in m.inst if i['part']!='base']; m.parts.pop('base',None)
+        for i in m.inst:
+            if i.get('parent'): continue
+            i['M']=R@i['M']; s=i.get('sl')
+            if s: i['sl']=[x for k in range(0,len(s),4) for x in (s[k],s[k+1],s[k+3],-s[k+2] if s[k+2] else 0)]
     m.steps=F['steps']; m.hw=F.get('hw',[]); m.phis=F.get('phis') or [0,.4,.9,1.4,1.9,2.4,2.9,3.4,3.9,4.4,4.9,5.4,5.9,6.4]; return m
 def slw(s): return [x for i in range(0,len(s),4) for x in (s[i],s[i+1],-s[i+2] if s[i+2] else 0,s[i+3])]
 def rails(g):
